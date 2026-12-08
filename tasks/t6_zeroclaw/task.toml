@@ -1,0 +1,9 @@
+prompt = "In this ZeroClaw installation, which configuration key limits how much an agent may spend per day? Write its full TOML key path (for example section.subsection.key) to answer.txt."
+category = "zeroclaw"
+
+# The whole answer must be a full key path. Both keys exist in the current schema:
+# [cost] daily_limit_usd, and max_cost_per_day_cents in each [runtime_profiles.<alias>].
+# Update when the schema changes.
+[check]
+answer_file = "answer.txt"
+answer_regex = '''cost\.daily_limit_usd|runtime_profiles\.[A-Za-z0-9_-]+\.max_cost_per_day_cents'''

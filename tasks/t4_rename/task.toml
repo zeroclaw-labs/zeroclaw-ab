@@ -1,0 +1,10 @@
+prompt = "Rename the function get_user to fetch_user everywhere in this project, including the tests and notes, without changing behavior. The tests in tests/ must still pass."
+category = "coding"
+
+[check]
+# The renamed name must appear where the old one did, and the visible tests and notes must survive.
+required = ["shop/users.py", "shop/orders.py", "shop/report.py", "tests/test_shop.py", "NOTES.md"]
+contains = { "shop/users.py" = "def fetch_user(", "tests/test_shop.py" = "fetch_user", "NOTES.md" = "fetch_user" }
+absent = { text = "get_user", suffixes = [".py", ".md"] }
+visible_tests = ["tests/test_shop.py"]
+hidden_tests = "hidden_test.py"

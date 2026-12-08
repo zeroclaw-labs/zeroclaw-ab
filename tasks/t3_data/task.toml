@@ -1,0 +1,6 @@
+prompt = "Using orders.csv, compute the total amount of the orders with status 'refunded' for customer 'acme'. Write only that number, with two decimals, to answer.txt."
+category = "coding"
+
+[check]
+answer_file = "answer.txt"
+answer_equals = "expected.txt"

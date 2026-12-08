@@ -1,0 +1,25 @@
+# Compare two ZeroClaw builds with the same configuration, for example master
+# against a pull request branch:
+#   git -C zeroclaw worktree add ../zc-pr <branch> && cargo build --release (in each)
+#   cp target/release/zeroclaw bin/zeroclaw-master   (and bin/zeroclaw-pr)
+
+[run]
+name = "master-vs-pr"
+rounds = 3
+
+[model]
+provider_ref = "llamacpp.bench"
+upstream = "127.0.0.1:8080"
+provider_toml = '''
+[providers.models.llamacpp.bench]
+uri = "{relay_url}/v1"
+model = "local-model"
+api_key = "not-a-secret"
+context_window = 131072
+'''
+
+[arms.master]
+binary = "../bin/zeroclaw-master"
+
+[arms.pr]
+binary = "../bin/zeroclaw-pr"

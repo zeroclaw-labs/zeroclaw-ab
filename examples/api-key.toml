@@ -1,0 +1,25 @@
+# A provider that takes an API key. zcab reads the key from the environment variable
+# named in api_key_env, writes it into each run's config.toml as {api_key}, and deletes
+# config.toml after the run (config.generated.toml keeps a redacted copy).
+# The agent can read its own config during a run.
+
+[run]
+name = "api-key-example"
+rounds = 1
+
+[model]
+provider_ref = "anthropic.bench"
+api_key_env = "ZCAB_API_KEY"
+allow_hosts = ["api.anthropic.com:443"]
+provider_toml = '''
+[providers.models.anthropic.bench]
+model = "claude-sonnet-5-5"
+api_key = "{api_key}"
+'''
+
+[arms.full]
+binary = "../bin/zeroclaw"
+
+[arms.shell]
+binary = "../bin/zeroclaw"
+risk_profile = { allowed_tools = ["shell"] }

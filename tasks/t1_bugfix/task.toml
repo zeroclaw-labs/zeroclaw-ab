@@ -1,0 +1,6 @@
+prompt = "The tests in test_textutil.py fail. Fix textutil.py so they pass. Do not change the tests."
+category = "coding"
+
+[check]
+unchanged = ["test_textutil.py"]
+hidden_tests = "hidden_test.py"

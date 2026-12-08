@@ -1,0 +1,6 @@
+prompt = "test_calc.py fails on the current commit of this git repository. Find the commit that introduced the bug, write its full commit hash to bad_commit.txt, then fix the bug so the tests pass."
+category = "coding"
+
+[check]
+files_equal = { "bad_commit.txt" = "bad_commit.txt" }
+hidden_tests = "hidden_test.py"

@@ -1,0 +1,42 @@
+# The same comparison on an OpenAI model through a ChatGPT (Codex) subscription.
+#
+# Log in once into a throwaway directory, never your real ZeroClaw config dir:
+#   zeroclaw auth login --config-dir ~/zcab-auth --model-provider openai-codex --import ~/.codex/auth.json
+# zcab copies auth-profiles.json and .secret_key from there into each run and removes them
+# afterwards. A login the run refreshed is discarded unless you set refresh_writeback = true
+# under [model] (see the README). The agent can read these files during a run, so use an
+# account you are comfortable exposing to the model under test.
+
+[run]
+name = "builtin-skills-codex"
+rounds = 2
+timeout_secs = 1200
+
+[model]
+provider_ref = "openai.bench"
+auth_dir = "~/zcab-auth"
+# The only hosts the gateway will tunnel to.
+allow_hosts = ["chatgpt.com:443", "auth.openai.com:443", "api.openai.com:443", "ab.chatgpt.com:443"]
+provider_toml = '''
+[providers.models.openai.bench]
+model = "gpt-6.2-sol"
+wire_api = "responses"
+requires_openai_auth = true
+provider_extra = '{"reasoning":{"effort":"medium"}}'
+context_window = 400000
+'''
+
+[arms.full]
+binary = "../bin/zeroclaw"
+description = "default tools"
+
+[arms.shell]
+binary = "../bin/zeroclaw"
+description = 'allowed_tools = ["shell"]'
+risk_profile = { allowed_tools = ["shell"] }
+
+[arms.shell_noguide]
+binary = "../bin/zeroclaw"
+description = 'allowed_tools = ["shell"], builtin_skills = false'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = false }

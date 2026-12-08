@@ -1,0 +1,5 @@
+prompt = "Implement parse_duration in duration.py so it behaves as its docstring describes."
+category = "coding"
+
+[check]
+hidden_tests = "hidden_test.py"

@@ -1,0 +1,37 @@
+# Does leaving out the built-in skills help a shell-only agent on a local model?
+# Three arms on one binary: full tools, shell only, shell only without built-in skills.
+# Needs a ZeroClaw build that has runtime_profiles.<x>.builtin_skills.
+
+[run]
+name = "builtin-skills-local"
+rounds = 2
+timeout_secs = 1200
+seed = 1
+
+[model]
+provider_ref = "llamacpp.bench"
+# Any OpenAI-compatible server on the host (llama.cpp, vLLM, Ollama's /v1, ...).
+# The sandbox reaches it only through the gateway; {relay_url} is filled in per run.
+upstream = "127.0.0.1:8080"
+provider_toml = '''
+[providers.models.llamacpp.bench]
+uri = "{relay_url}/v1"
+model = "local-model"
+api_key = "not-a-secret"
+context_window = 262144
+'''
+
+[arms.full]
+binary = "../bin/zeroclaw"
+description = "default tools"
+
+[arms.shell]
+binary = "../bin/zeroclaw"
+description = 'allowed_tools = ["shell"]'
+risk_profile = { allowed_tools = ["shell"] }
+
+[arms.shell_noguide]
+binary = "../bin/zeroclaw"
+description = 'allowed_tools = ["shell"], builtin_skills = false'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = false }
