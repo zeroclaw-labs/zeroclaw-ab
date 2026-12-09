@@ -1,0 +1,36 @@
+# Is the inlined zeroclaw-docs guide useful? gpt-6.2-sol through a Codex subscription.
+[run]
+name = "guide-sol"
+rounds = 3
+timeout_secs = 1200
+seed = 1
+
+[model]
+provider_ref = "openai.bench"
+auth_dir = "~/zcab-auth"
+allow_hosts = ["chatgpt.com:443", "auth.openai.com:443", "api.openai.com:443", "ab.chatgpt.com:443"]
+provider_toml = '''
+[providers.models.openai.bench]
+model = "gpt-6.2-sol"
+wire_api = "responses"
+requires_openai_auth = true
+provider_extra = '{"reasoning":{"effort":"medium"}}'
+context_window = 400000
+'''
+
+# Baseline: shell only, so the built-in zeroclaw-docs guide is inlined in every request.
+[arms.inline]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell"]: guide inlined'
+risk_profile = { allowed_tools = ["shell"] }
+
+[arms.none]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell"], builtin_skills = false: no guide'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = false }
+
+[arms.on_demand]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell", "read_skill"]: guide listed, read on demand'
+risk_profile = { allowed_tools = ["shell", "read_skill"] }

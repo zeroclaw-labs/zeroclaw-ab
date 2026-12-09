@@ -1,0 +1,34 @@
+# Is the inlined zeroclaw-docs guide useful? claude-opus-5-5 through the Anthropic API.
+# The key comes from ZCAB_API_KEY (exported from ~/zcab-secrets/anthropic.key at launch).
+[run]
+name = "guide-opus"
+rounds = 3
+timeout_secs = 1200
+seed = 1
+
+[model]
+provider_ref = "anthropic.bench"
+api_key_env = "ZCAB_API_KEY"
+allow_hosts = ["api.anthropic.com:443"]
+provider_toml = '''
+[providers.models.anthropic.bench]
+model = "claude-opus-5-5"
+api_key = "{api_key}"
+'''
+
+# Baseline: shell only, so the built-in zeroclaw-docs guide is inlined in every request.
+[arms.inline]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell"]: guide inlined'
+risk_profile = { allowed_tools = ["shell"] }
+
+[arms.none]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell"], builtin_skills = false: no guide'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = false }
+
+[arms.on_demand]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell", "read_skill"]: guide listed, read on demand'
+risk_profile = { allowed_tools = ["shell", "read_skill"] }

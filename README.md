@@ -314,6 +314,15 @@ can quote anything the agent read. Review a session before sharing it.
   (provider load, rate limits) across arms, but doesn't remove it; a shared prompt
   cache can still favour whichever arm runs second on a task.
 
+## Findings
+
+Studies run with zcab, each with its specs, per-run results and reports:
+
+- [Does the built-in ZeroClaw guide help a shell-only agent?](findings/2026-12-builtin-guide/)
+  (2026-12, in progress): on gpt-6.2-sol and Qwen3.8-27B the inlined guide cost more than
+  half the input tokens and didn't improve pass rates. Qwen passed more ZeroClaw
+  configuration tasks without it.
+
 ## Reference results
 
 The scripts this harness grew out of produced the numbers in ZeroClaw's "Choosing a

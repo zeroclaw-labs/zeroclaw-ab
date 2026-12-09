@@ -1,0 +1,34 @@
+# Is the inlined zeroclaw-docs guide useful? Local Underdog-Saluki-27B-1.0 IQ2-mix (temporary llama-server on :8084).
+[run]
+name = "guide-saluki"
+rounds = 3
+timeout_secs = 1200
+seed = 1
+
+[model]
+provider_ref = "llamacpp.bench"
+upstream = "127.0.0.1:8084"
+provider_toml = '''
+[providers.models.llamacpp.bench]
+uri = "{relay_url}/v1"
+model = "saluki-27b"
+api_key = "not-a-secret"
+context_window = 262144
+'''
+
+# Baseline: shell only, so the built-in zeroclaw-docs guide is inlined in every request.
+[arms.inline]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell"]: guide inlined'
+risk_profile = { allowed_tools = ["shell"] }
+
+[arms.none]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell"], builtin_skills = false: no guide'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = false }
+
+[arms.on_demand]
+binary = "../../../bin/zeroclaw-pr13151"
+description = 'allowed_tools = ["shell", "read_skill"]: guide listed, read on demand'
+risk_profile = { allowed_tools = ["shell", "read_skill"] }
