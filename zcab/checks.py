@@ -136,17 +136,25 @@ def metrics(state):
     trace, _ = jsonl(os.path.join(state, "runtime-trace.jsonl"))
     if trace is not None:
         m.update(tool_calls=0, tool_failures=0, policy_refusals=0)
+        # A failed call emits both a `fail` event (with the error) and a `complete` event with
+        # outcome failure, so count failures from one of them: `complete` when the build emits it.
+        completes = completed_failures = fails = 0
         for row in trace:
             ev = row.get("event") if isinstance(row, dict) else None
             attrs = row.get("attributes") if isinstance(row, dict) else None
             if not isinstance(ev, dict) or ev.get("category") != "tool":
                 continue
-            if ev.get("action") == "start":
+            action = ev.get("action")
+            if action == "start":
                 m["tool_calls"] += 1
-            if ev.get("outcome") == "failure":
-                m["tool_failures"] += 1
+            elif action == "complete":
+                completes += 1
+                completed_failures += ev.get("outcome") == "failure"
+            elif action == "fail":
+                fails += 1
                 if isinstance(attrs, dict) and str(attrs.get("error", "")).startswith(REFUSAL):
                     m["policy_refusals"] += 1
+        m["tool_failures"] = completed_failures if completes else fails
     return m
 
 

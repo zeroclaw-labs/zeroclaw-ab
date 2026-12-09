@@ -203,18 +203,28 @@ class Metrics(unittest.TestCase):
             (state / "costs.jsonl").write_text("\n".join(json.dumps({"usage": u}) for u in (
                 {"model": "m", "input_tokens": 100, "output_tokens": 5},
                 {"model": "m2", "input_tokens": 150, "output_tokens": 7})) + "\n")
+            # The event sequence ZeroClaw writes: a failed call has both `fail` and a failed `complete`.
             events = [
                 {"event": {"category": "tool", "action": "start"}, "attributes": {}},
                 {"event": {"category": "tool", "action": "fail", "outcome": "failure"},
                  "attributes": {"error": "Command not allowed by security policy: echo x > y"}},
+                {"event": {"category": "tool", "action": "complete", "outcome": "failure"}, "attributes": {}},
                 {"event": {"category": "tool", "action": "start"}, "attributes": {}},
                 {"event": {"category": "tool", "action": "fail", "outcome": "failure"},
                  "attributes": {"error": "exit status 1"}},
+                {"event": {"category": "tool", "action": "complete", "outcome": "failure"}, "attributes": {}},
+                {"event": {"category": "tool", "action": "start"}, "attributes": {}},
+                {"event": {"category": "tool", "action": "complete", "outcome": "success"}, "attributes": {}},
             ]
             (state / "runtime-trace.jsonl").write_text("\n".join(json.dumps(e) for e in events) + "\n")
             m = checks.metrics(str(state))
+            # A build that emits only `fail` events still counts each failure once.
+            (state / "runtime-trace.jsonl").write_text("\n".join(
+                json.dumps(e) for e in events if e["event"]["action"] != "complete") + "\n")
+            only_fail = checks.metrics(str(state))
         self.assertEqual((m["calls"], m["input_tokens"], m["output_tokens"], m["first_input"]), (2, 250, 12, 100))
-        self.assertEqual((m["tool_calls"], m["tool_failures"], m["policy_refusals"]), (2, 2, 1))
+        self.assertEqual((m["tool_calls"], m["tool_failures"], m["policy_refusals"]), (3, 2, 1))
+        self.assertEqual((only_fail["tool_calls"], only_fail["tool_failures"]), (3, 2))
         self.assertEqual((m["telemetry"], m["model"], m["models"]), ("ok", "m", ["m", "m2"]))
 
     def test_missing_ledger_is_not_zero(self):
