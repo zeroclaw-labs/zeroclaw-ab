@@ -216,7 +216,7 @@ schema has fewer left to find a write the command policy allows.
 ## Suggested changes to ZeroClaw
 
 1. Make `zeroclaw config schema --path` print only that property's schema, and fail on unknown
-   paths.
+   paths ([ZeroClaw #13192]).
 2. Tell the guide's readers to check current values first, with `zeroclaw config get` or
    `list`. The schema is for keys that aren't set, and its defaults are not current values.
    When asked about this agent, answer with this agent's alias, not `<alias>`.
@@ -228,3 +228,4 @@ schema has fewer left to find a write the command policy allows.
 
 [ZeroClaw PR #13151]: https://github.com/zeroclaw-labs/zeroclaw/pull/13151
 [ZeroClaw #13154]: https://github.com/zeroclaw-labs/zeroclaw/issues/13154
+[ZeroClaw #13192]: https://github.com/zeroclaw-labs/zeroclaw/issues/13192
