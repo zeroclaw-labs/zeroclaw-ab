@@ -18,6 +18,15 @@
 | on_demand | zeroclaw | 1 | 30016.5 | 10 | 8 | 11 | 3 | 6 | 9 | 0 |
 | on_demand | coding | 1 | 3909 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+| Arm | Category | Failed | Failed after a refused write | Failed, no answer file, answer in final reply |
+|---|---|---|---|---|
+| inline | zeroclaw | 3 | 3 | 0 |
+| inline | coding | 0 | 0 | 0 |
+| none | zeroclaw | 0 | 0 | 0 |
+| none | coding | 1 | 1 | 1 |
+| on_demand | zeroclaw | 6 | 6 | 1 |
+| on_demand | coding | 1 | 1 | 0 |
+
 | Arm | First config source (ZeroClaw tasks): runs, passed |
 |---|---|
 | inline | config list/get 2 (1), schema 10 (8) |

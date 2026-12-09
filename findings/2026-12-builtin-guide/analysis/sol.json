@@ -32,6 +32,9 @@
       "reads_config_file": 2,
       "edits_config_file": 0
      },
+     "failed": 0,
+     "failed_with_refused_write": 0,
+     "failed_no_answer_file_but_answer_in_reply": 0,
      "first_source": {
       "config.toml": {
        "runs": 0,
@@ -80,6 +83,9 @@
       "reads_config_file": 0,
       "edits_config_file": 0
      },
+     "failed": 3,
+     "failed_with_refused_write": 3,
+     "failed_no_answer_file_but_answer_in_reply": 3,
      "first_source": {
       "config.toml": {
        "runs": 0,
@@ -130,6 +136,9 @@
       "reads_config_file": 7,
       "edits_config_file": 3
      },
+     "failed": 1,
+     "failed_with_refused_write": 1,
+     "failed_no_answer_file_but_answer_in_reply": 1,
      "first_source": {
       "config.toml": {
        "runs": 8,
@@ -178,6 +187,9 @@
       "reads_config_file": 0,
       "edits_config_file": 0
      },
+     "failed": 3,
+     "failed_with_refused_write": 3,
+     "failed_no_answer_file_but_answer_in_reply": 3,
      "first_source": {
       "config.toml": {
        "runs": 0,
@@ -228,6 +240,9 @@
       "reads_config_file": 7,
       "edits_config_file": 0
      },
+     "failed": 0,
+     "failed_with_refused_write": 0,
+     "failed_no_answer_file_but_answer_in_reply": 0,
      "first_source": {
       "config.toml": {
        "runs": 0,
@@ -276,6 +291,9 @@
       "reads_config_file": 0,
       "edits_config_file": 0
      },
+     "failed": 3,
+     "failed_with_refused_write": 3,
+     "failed_no_answer_file_but_answer_in_reply": 2,
      "first_source": {
       "config.toml": {
        "runs": 0,

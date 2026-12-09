@@ -319,8 +319,8 @@ can quote anything the agent read. Review a session before sharing it.
 Studies run with zcab, each with its specs, per-run results and reports:
 
 - [Does the built-in ZeroClaw guide help a shell-only agent?](findings/2026-12-builtin-guide/)
-  (2026-12, in progress): on gpt-6.2-sol and Qwen3.8-27B the inlined guide cost more than
-  half the input tokens and didn't improve pass rates. Qwen passed more ZeroClaw
+  (2026-12): on gpt-6.2-sol, Qwen3.8-27B and claude-opus-5-5, leaving the inlined guide out
+  cut input tokens by 55% to 84% without lowering pass rates. Qwen passed more ZeroClaw
   configuration tasks without it.
 
 ## Reference results

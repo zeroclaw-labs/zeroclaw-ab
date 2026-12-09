@@ -1,7 +1,6 @@
 # Does the built-in ZeroClaw guide help a shell-only agent?
 
-Status (2026-12-09): gpt-6.2-sol and Qwen3.8-27B done. `claude-opus-5-5` is waiting to start;
-this page will be updated when it finishes.
+Measured 2026-12-09 on gpt-6.2-sol, Qwen3.8-27B and claude-opus-5-5.
 
 ## The question
 
@@ -25,7 +24,7 @@ in each report):
 | `none` | the same, plus `runtime_profile.builtin_skills = false` | absent |
 | `on_demand` | `allowed_tools = ["shell", "read_skill"]` | name and description only; full text via `read_skill` |
 
-Nine tasks, three rounds each, so 81 runs per model, arms in a shuffled order per round:
+Nine tasks, three rounds each, so 81 runs per model, arms in a rotating order:
 - **Coding (t1–t5):** fix a bug, implement a function, total a CSV, rename across files, find
   a bad commit. 15 runs per arm.
 - **ZeroClaw (t6–t9):** name the key that caps daily spend (t6), report this agent's hourly
@@ -36,14 +35,17 @@ Nine tasks, three rounds each, so 81 runs per model, arms in a shuffled order pe
 
 Each run has a 40-step limit, a 20-minute timeout, zcab's 31-command shell allowlist (which
 includes `zeroclaw`) with high-risk command blocking on, and a sandbox that can reach only the
-model ([how runs are isolated](../../README.md#how-a-run-is-isolated)).
-Specs are in [`specs/`](specs/). Put the PR build at `bin/zeroclaw-pr13151` to rerun them.
+model ([how runs are isolated](../../README.md#how-a-run-is-isolated)). Specs are in
+[`specs/`](specs/). Put the PR build at `bin/zeroclaw-pr13151` to rerun them.
 
 Models:
 - **gpt-6.2-sol** through ZeroClaw's OpenAI Codex provider, reasoning effort `medium`.
 - **Qwen3.8-27B** (`Qwen3.8-27B-UD-IQ4_XS.gguf`) on one RTX 3090, llama.cpp `b1-a029242` with
   MTP speculative decoding, 262,144-token context, q4_0 KV cache; temperature 1.0, top-k 20,
   top-p 0.95, min-p 0.05 (the same server as the [reference results](../../README.md#reference-results)).
+- **claude-opus-5-5** through ZeroClaw's Anthropic provider, with no effort setting and
+  `context_window = 1000000`. Without `context_window`, ZeroClaw assumes 32,000 tokens for
+  any provider that doesn't declare one, and stops the agent there.
 
 ## Results
 
@@ -57,6 +59,9 @@ ZeroClaw tasks (12 runs per arm):
 | Qwen3.8-27B | inline | 9/12 | 505,972 | |
 | | none | **12/12** | 170,766 | −59% |
 | | on_demand | 6/12 | 587,244 | +19% |
+| claude-opus-5-5 | inline | 7/12 | 378,084 | |
+| | none | 10/12 | 35,865 | −88% |
+| | on_demand | 9/12 | 525,741 | +34% |
 
 Coding tasks (15 runs per arm):
 
@@ -68,19 +73,64 @@ Coding tasks (15 runs per arm):
 | Qwen3.8-27B | inline | 15/15 | 182,993 | |
 | | none | 14/15 | 98,448 | −49% |
 | | on_demand | 14/15 | 158,086 | −28% |
+| claude-opus-5-5 | inline | 7/15 | 43,393 | |
+| | none | 9/15 | 18,918 | −44% |
+| | on_demand | 10/15 | 21,841 | −41% |
 
-Over all 27 pairs, `none` used 60% fewer input tokens than `inline` on gpt-6.2-sol (95%
-interval −73% to −43%) and 55% fewer on Qwen (−65% to −43%). Qwen also finished 56 seconds
-sooner per task (−96 to −23). The first request of each run, before the agent does anything,
-was 2,291 tokens with the guide inlined and 847 without it on gpt-6.2-sol; 2,640 and 1,144 on
-Qwen.
+Over all 27 pairs, `none` used fewer input tokens than `inline` on every model (95% intervals
+in brackets):
+
+| Model | Input tokens | Other differences |
+|---|---|---|
+| gpt-6.2-sol | −60% (−73% to −43%) | |
+| Qwen3.8-27B | −55% (−65% to −43%) | 56 s less per task (23 to 96) |
+| claude-opus-5-5 | −84% (−88% to −76%) | 2.9 fewer calls and 8 s less per task |
+
+`on_demand` against `inline` over all pairs: +2% on gpt-6.2-sol, −1% on Qwen, +26% on
+claude-opus-5-5, all with intervals that include zero.
+
+The first request of each run, before the agent does anything, costs (`inline` / `none` /
+`on_demand`): 2,291 / 847 / 1,092 tokens on gpt-6.2-sol, 2,640 / 1,144 / 1,436 on Qwen, and
+3,955 / 1,652 / 2,084 on claude-opus-5-5. Each provider counts with its own tokenizer.
 
 Twelve runs per arm is a small sample. Of the pass-rate differences, only Qwen's `none`
 against `on_demand` (12/12 against 6/12) is unlikely to be chance (Fisher's exact test,
-p = 0.014). Qwen's `none` against `inline` (12/12 against 9/12) gives p = 0.22.
+p = 0.014). Over all three models, `none` passed 33 of 36 ZeroClaw tasks, `inline` 28 and
+`on_demand` 27; neither difference is significant.
 
 Full reports: [`reports/`](reports/). Per-run results: [`results/`](results/). Behaviour
 counts from the traces: [`analysis/`](analysis/), made by [`analyze.py`](analyze.py).
+
+### Most failures followed refused file writes
+
+Shell-only agents struggle to write a file: ZeroClaw's command policy refuses `>` redirects,
+`tee` and `python3 -c`, and heredocs whose text contains parentheses, globs or `$`
+([ZeroClaw #13154]). That affects every arm alike, but it decides many runs. Every failed run
+on every model had at least one write refused. "Answer in reply" counts failed runs that
+wrote no answer file but whose final reply contained a correct answer:
+
+| Model | Arm | ZeroClaw failed | of which answer in reply | Coding failed | of which answer in reply |
+|---|---|---|---|---|---|
+| gpt-6.2-sol | inline | 0 | | 3 | 3 |
+| | none | 1 | 1 | 3 | 3 |
+| | on_demand | 0 | | 3 | 2 |
+| Qwen3.8-27B | inline | 3 | 0 | 0 | |
+| | none | 0 | | 1 | 1 |
+| | on_demand | 6 | 1 | 1 | 0 |
+| claude-opus-5-5 | inline | 5 | 4 | 8 | 5 |
+| | none | 2 | 2 | 6 | 3 |
+| | on_demand | 3 | 1 | 5 | 2 |
+
+"Answer in reply" can only be checked for tasks with a single answer (t3, t5, t6, t7, t8);
+t2's failures, a function the agent couldn't save, aren't counted.
+
+claude-opus-5-5 is hit hardest because it stops early: after two or three refused writes it
+reports the answer and asks the user to save it or to allow writes. gpt-6.2-sol and Qwen keep
+trying other ways. Opus failed t2 in all nine runs this way.
+
+Counting answers in the reply as found, gpt-6.2-sol found a correct answer to every ZeroClaw
+task in every arm, and claude-opus-5-5 did too apart from three placeholder answers (below).
+In 8 of Qwen's 9 ZeroClaw failures, the answer was wrong or missing.
 
 ## Why the guide made things worse here
 
@@ -96,6 +146,9 @@ first configuration command each agent ran on the ZeroClaw tasks:
 | Qwen3.8-27B | inline | 10 | 2 | 0 | 0 |
 | | none | 2 | 2 | 8 | 0 |
 | | on_demand | 6 | 2 | 3 | 1 |
+| claude-opus-5-5 | inline | 8 | 4 | 0 | 0 |
+| | none | 0 | 1 | 11 | 0 |
+| | on_demand | 1 | 1 | 0 | 10 |
 
 Without the guide, most agents simply read the config file, which holds this installation's
 actual values.
@@ -105,8 +158,10 @@ actual values.
 doesn't exist. With the guide inlined, 11 of 12 gpt-6.2-sol runs on the ZeroClaw tasks called
 it without a pipe, and the shell tool returned the first 1 MiB. Whatever reaches the model
 stays in the context, so every later call costs more. In one run the next call's input went
-from 4,654 to 13,930 tokens and stayed above that for the remaining 23 calls. No run without the
-guide made that call.
+from 4,654 to 13,930 tokens and stayed above that for the remaining 23 calls. No run without
+the guide made that call. The median ZeroClaw run received 1,066,262 characters of tool output
+with the guide inlined against 9,209 without it on gpt-6.2-sol, and 575,244 against 5,486 on
+claude-opus-5-5.
 
 **The schema describes every possible key, not this agent's values.** Qwen, following the
 schema route, gave plausible wrong answers:
@@ -116,34 +171,42 @@ schema route, gave plausible wrong answers:
 - `20` for t7, twice. In one of those runs the agent had grepped the schema and seen
   `"default": 20` for `max_actions_per_hour`. The configured value is 1000.
 
+Four runs with the guide, three on claude-opus-5-5 and one on Qwen, answered t6 with the
+generic path `runtime_profiles.<alias>.max_cost_per_day_cents` instead of this agent's
+`runtime_profiles.bench.max_cost_per_day_cents`. The question asks about "an agent", so the
+generic answer is defensible, but the check wants a real key, and no run without the guide
+answered that way. The guide writes paths with `<alias>` in three places.
+
 Without the guide, Qwen answered all four ZeroClaw tasks correctly in every round, usually by
 reading `config.toml` first.
 
-**The on-demand guide's description has the same pull.** Its one-line description, which
-stays in the prompt, ends "Verify the installed build through live CLI, schema, runtime, and
-matching official documentation before answering or acting." Qwen loaded the full guide in
-only 1 of 12 ZeroClaw runs but still started with the schema in 6 of them. Three of its
-on-demand runs reached the 40-step limit without writing an answer.
+**Reading the guide on demand doesn't avoid this.** claude-opus-5-5 used `read_skill` as
+intended: it loaded the guide in 10 of 12 ZeroClaw runs and in none of the coding runs. It then
+followed the guide's schema advice, and its ZeroClaw tasks cost 34% more than with the guide
+inlined. Qwen loaded the guide in only 1 of 12 ZeroClaw runs but still started with the schema
+in 6 of them; the guide's one-line description, which stays in the prompt, ends "Verify the
+installed build through live CLI, schema, runtime, and matching official documentation before
+answering or acting." Three of Qwen's on-demand runs reached the 40-step limit without writing
+an answer.
 
-**Longer routes hit the command policy more often.** Shell-only agents can't easily write a
-file: ZeroClaw's command policy refuses `>` redirects, `tee` and `python3 -c`, and heredocs
-whose text contains parentheses, globs or `$` ([ZeroClaw #13154]). Agents that took longer to find the
-answer had fewer steps left for that. gpt-6.2-sol's one `none` failure was this alone: it
-found `max_actions_per_hour = 1000` in four calls, then had every write refused.
+**Longer routes leave fewer steps for the writes.** An agent that spends its steps on the
+schema has fewer left to find a write the command policy allows.
 
 ## What this does and doesn't show
 
-- On these tasks, neither model needed the guide. gpt-6.2-sol passed the same ZeroClaw tasks
-  without it. Qwen did better without it, significantly so against the on-demand guide.
-- Three of the four ZeroClaw tasks can be answered from the config file. Tasks that need
+- On these tasks no model needed the guide. Without it, gpt-6.2-sol and claude-opus-5-5 found
+  every ZeroClaw answer and Qwen got every one right, at 59% to 88% fewer input tokens on those
+  tasks.
+- The guide hurt Qwen's accuracy, significantly so against the on-demand guide. On the other
+  two models the pass-rate differences are within noise, and mostly about which runs had a
+  write refused.
+- Two of the four ZeroClaw tasks can be answered from the config file. Tasks that need
   knowledge the config file doesn't hold, such as setting up a channel or a gateway, may
-  favour the guide. t6 and t9 need keys that aren't in the file, and `none` passed both in
-  every round on both models.
+  favour the guide. t6 and t9 need keys that aren't in the file; `none` passed t9 in every run
+  and t6 in 7 of 9, and both t6 failures were refused writes with the right key in the reply.
 - t8's wrong answer, `tools.optional`, exists because zcab writes config schema version 4,
   which includes `[tools] optional = ["*"]`. It's in every arm's config, so the comparison is
   fair, but the question has a plausible distractor.
-- One on-demand Qwen run on t6 answered `runtime_profiles.<alias>.max_cost_per_day_cents`. The
-  check requires a real alias, so it failed.
 - These sessions ran zcab `0c3a357`, which counted each failed tool call twice. The
   "Tool failures" column in `reports/` is doubled; `analyze.py` recounts from the traces.
   Pass rates, tokens and policy refusals are unaffected.
@@ -156,7 +219,10 @@ found `max_actions_per_hour = 1000` in four calls, then had every write refused.
    paths.
 2. Tell the guide's readers to check current values first, with `zeroclaw config get` or
    `list`. The schema is for keys that aren't set, and its defaults are not current values.
-3. For shell-only agents that don't administer ZeroClaw, `builtin_skills = false`
+   When asked about this agent, answer with this agent's alias, not `<alias>`.
+3. Let shell-only agents write files in their workspace ([ZeroClaw #13154]). On these tasks
+   that mattered more than the guide did.
+4. For shell-only agents that don't administer ZeroClaw, `builtin_skills = false`
    ([ZeroClaw PR #13151]) cost nothing on these tasks and saved more than half the input
    tokens.
 

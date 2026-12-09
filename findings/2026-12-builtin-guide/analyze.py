@@ -13,10 +13,17 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
 from zcab import checks  # noqa: E402
 
 ARMS = ("inline", "none", "on_demand")
+
+
+# A refused command that tried to write a file: a redirect (not 2> or >&), tee, an inline
+# Python program, a heredoc, sed -i or dd.
+WRITE = re.compile(r"(?<![0-9&])>(?![&>]?&)|\btee\b|python3?\s+(-c|-\s)|<<|\bsed\s+-i|\bdd\b")
+REFUSAL_PREFIX = "Command not allowed by security policy"
 
 
 PATTERNS = {
@@ -47,7 +54,7 @@ def trace_facts(state):
     """What the agent ran, from the trace: zeroclaw commands by kind, read_skill calls, and the
     total size of tool output it received."""
     facts = {k: 0 for k in PATTERNS}
-    facts.update(zeroclaw_cmds=0, read_skill=0, tool_output_chars=0, first_source="none")
+    facts.update(zeroclaw_cmds=0, read_skill=0, tool_output_chars=0, first_source="none", refused_writes=0)
     path = state / "runtime-trace.jsonl"
     if not path.is_file():
         return None
@@ -61,6 +68,11 @@ def trace_facts(state):
             continue
         if ev.get("action") == "complete":
             facts["tool_output_chars"] += len(str(attrs.get("output", "")))
+            continue
+        if ev.get("action") == "fail":
+            err = str(attrs.get("error", ""))
+            if err.startswith(REFUSAL_PREFIX) and WRITE.search(err[len(REFUSAL_PREFIX):]):
+                facts["refused_writes"] += 1
             continue
         if ev.get("action") != "start":
             continue
@@ -76,6 +88,29 @@ def trace_facts(state):
     return facts
 
 
+def answer_in_reply(session, r):
+    """For a failed run that wrote no answer file, whether the agent's final reply (agent.log)
+    contains a correct answer: a match for the task's answer_regex, or the expected value. A run
+    that wrote a wrong answer counts as False. None when the task has no single answer to look
+    for (hidden tests, config checks)."""
+    import tomllib
+    if not re.search(r"answer (None|'')|is None,", r.get("reason", "")):
+        return False
+    task = tomllib.loads((REPO / "tasks" / r["task"] / "task.toml").read_text())
+    check = task.get("check", {})
+    hidden = session / "tasks" / r["task"] / "hidden"
+    reply_path = session / "runs" / str(r["round"]) / r["task"] / r["arm"] / "agent.log"
+    reply = reply_path.read_text(errors="replace") if reply_path.is_file() else ""
+    if check.get("answer_regex"):
+        return bool(re.search(check["answer_regex"], reply))
+    if check.get("answer_equals"):
+        return (hidden / check["answer_equals"]).read_text().strip() in reply
+    if check.get("files_equal"):
+        wants = [(hidden / name).read_text().strip() for name in check["files_equal"].values()]
+        return all(w in reply for w in wants)
+    return None
+
+
 def session_rows(session):
     session = Path(session)
     meta = json.loads((session / "session.json").read_text())
@@ -88,6 +123,8 @@ def session_rows(session):
             r["tool_failures"] = m["tool_failures"]
             r["policy_refusals"] = m["policy_refusals"]
             r["trace"] = trace_facts(state)
+        if r["status"] == "fail":
+            r["answer_in_reply"] = answer_in_reply(session, r)
         rows.append(r)
     return meta, rows
 
@@ -123,6 +160,10 @@ def summarise(rows):
                 "runs_reading_the_skill": sum(1 for r in ok if (r.get("trace") or {}).get("read_skill")),
                 "median_tool_output_chars": med([(r.get("trace") or {}).get("tool_output_chars") for r in ok]),
                 "runs_using": {k: sum(1 for r in ok if (r.get("trace") or {}).get(k)) for k in PATTERNS},
+                "failed": sum(r["status"] == "fail" for r in ok),
+                "failed_with_refused_write": sum(1 for r in ok if r["status"] == "fail"
+                                                 and (r.get("trace") or {}).get("refused_writes")),
+                "failed_no_answer_file_but_answer_in_reply": sum(1 for r in ok if r["status"] == "fail" and r.get("answer_in_reply")),
                 "first_source": {src: {"runs": sum(1 for r in ok if (r.get("trace") or {}).get("first_source") == src),
                                        "passed": sum(1 for r in ok if (r.get("trace") or {}).get("first_source") == src
                                                      and r["status"] == "pass")}
@@ -194,6 +235,12 @@ def main(sessions):
             for cat, c in cats.items():
                 md.append("| %s | %s | %d | %s | %s |" % (arm, cat, c["runs_reading_the_skill"], c["median_tool_output_chars"],
                                                     " | ".join(str(c["runs_using"][k]) for k in PATTERNS)))
+        md.append("\n| Arm | Category | Failed | Failed after a refused write | Failed, no answer file, answer in final reply |")
+        md.append("|---|---|---|---|---|")
+        for arm, cats in arms.items():
+            for cat, c in cats.items():
+                md.append("| %s | %s | %d | %d | %d |" % (arm, cat, c["failed"], c["failed_with_refused_write"],
+                                                     c["failed_no_answer_file_but_answer_in_reply"]))
         md.append("\n| Arm | First config source (ZeroClaw tasks): runs, passed |\n|---|---|")
         for arm, cats in arms.items():
             fs = cats["zeroclaw"]["first_source"]
