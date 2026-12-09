@@ -1,7 +1,7 @@
 # Does the built-in ZeroClaw guide help a shell-only agent?
 
-Status: two of four models done (2026-12-09). `Underdog-Saluki-27B` is running; `claude-opus-5-5`
-is waiting to start. This page will be updated when both finish.
+Status (2026-12-09): gpt-6.2-sol and Qwen3.8-27B done. `claude-opus-5-5` is waiting to start;
+this page will be updated when it finishes.
 
 ## The question
 
