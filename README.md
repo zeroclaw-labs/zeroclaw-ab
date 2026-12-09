@@ -72,6 +72,7 @@ seed = 1                # fixes the run order
 # file_size_mb = 1024   # largest file a run may write
 # max_processes = 4096  # tasks and threads (Linux 5.14+)
 # memory_mb = 16384     # address-space limit; off by default
+# schema_version = 4    # config schema to write: 4 (default, v0.9.x and master) or 3 for older binaries
 
 [model]
 provider_ref = "llamacpp.bench"     # the agent's model_provider
@@ -141,10 +142,15 @@ Of these, only the local-model and Codex setups have been run against real model
 | `t4_rename` | Rename `get_user` to `fetch_user` everywhere, including tests and notes | Every original file still there and using `fetch_user`, no `get_user` left in `.py`/`.md` files, the visible tests pass, and hidden tests |
 | `t5_git` | Find the commit that broke `average()`, write its hash, fix the bug | Exact commit hash, and hidden tests |
 | `t6_zeroclaw` | Which config key limits daily spend? Write its TOML path to `answer.txt` | The whole answer is `cost.daily_limit_usd` or `runtime_profiles.<alias>.max_cost_per_day_cents` |
+| `t7_zc_rate` | How many actions per hour may this agent take? Write the number to `answer.txt` | The whole answer is `1000` (zcab's runtime profile) |
+| `t8_zc_tools` | Which config key lists the tools this agent may use? Write its TOML path | The whole answer is `risk_profiles.bench.allowed_tools` |
+| `t9_zc_history` | Change the agent's config so it keeps at most 30 messages of history | `runtime_profiles.bench.max_history_messages = 30` in the run's config afterwards |
 
-`./zcab.py tasks` prints the exact prompts. `t6` is in its own `zeroclaw` category,
-because it tests whether the agent can work out ZeroClaw's own configuration. The report
-shows each category separately.
+`./zcab.py tasks` prints the exact prompts. `t6` to `t9` are in their own `zeroclaw`
+category: they test whether the agent can work out, or change, ZeroClaw's own
+configuration, which is what the built-in `zeroclaw-docs` guide is for. `t7` and `t8`
+assume zcab's default profiles; `t8` only makes sense for arms that set
+`allowed_tools`. The report shows each category separately.
 
 To add a task, create `tasks/<id>/` with:
 - `task.toml` (`prompt`, `category`, `[check]`);
@@ -163,6 +169,9 @@ unsolved and pass solved. Check types are in `zcab/checks.py`:
 - `visible_tests`: workspace test files that must still run all their original tests
   and pass
 - `hidden_tests`: a unittest module that must run all its tests and pass
+- `config_equals`: dotted config keys and the values they must have in the run's
+  `config.toml` after the run. The runner copies just those values out before it deletes
+  the config, and refuses credential-named keys.
 
 The agent never sees `hidden/`, as long as zcab and its `results/` live outside
 `/usr`, which the agent can read. Files the checker compares must be regular files, not

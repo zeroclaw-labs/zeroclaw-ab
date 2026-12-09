@@ -30,7 +30,10 @@ DEFAULT_RUNTIME = {
 DEFAULT_AGENT = {"enabled": True, "risk_profile": "bench", "runtime_profile": "bench",
                  "memory": {"backend": "sqlite"}}
 
-RUN_KEYS = {"name", "rounds", "tasks", "timeout_secs", "seed", "memory_mb", "file_size_mb", "max_processes"}
+RUN_KEYS = {"name", "rounds", "tasks", "timeout_secs", "seed", "memory_mb", "file_size_mb", "max_processes",
+            "schema_version"}
+# Config schema versions zcab can write. 4 is current master and v0.9.x; use 3 for older binaries.
+SCHEMA_VERSIONS = (3, 4)
 MODEL_KEYS = {"provider_ref", "provider_toml", "upstream", "upstream_routes", "allow_hosts", "auth_dir",
               "refresh_writeback", "api_key_env"}
 MODEL_TYPES = {"provider_ref": str, "provider_toml": str, "upstream": str, "upstream_routes": list,
@@ -127,6 +130,8 @@ def validate(spec, base):
     for key in ("rounds", "timeout_secs", "memory_mb", "file_size_mb", "max_processes"):
         if key in run and (not isinstance(run[key], int) or isinstance(run[key], bool) or run[key] < 1):
             raise SpecError("[run] %s must be a positive integer" % key)
+    if run.get("schema_version", 4) not in SCHEMA_VERSIONS:
+        raise SpecError("[run] schema_version must be one of %s" % (SCHEMA_VERSIONS,))
     if not arms or len(arms) < 2:
         raise SpecError("define at least two [arms.<name>] tables; the first is the baseline")
     for name, arm in arms.items():
@@ -188,7 +193,13 @@ def render(spec, arm, relay_url, api_key=None):
     model = spec["model"]
     provider = model["provider_toml"].replace("{relay_url}", relay_url)
     provider = provider.replace("{api_key}", api_key if api_key is not None else "REDACTED")
-    lines = ["schema_version = 3", "", provider.strip(), ""]
+    version = spec.get("run", {}).get("schema_version", 4)
+    lines = ["schema_version = %d" % version, ""]
+    if version >= 4:
+        # What `zeroclaw config migrate` adds when it upgrades a V3 config: every optional tool
+        # stays available, as it was in V3. Writing V4 directly lets `zeroclaw config set` work.
+        lines += table("tools", {"optional": ["*"]})
+    lines += [provider.strip(), ""]
     if model.get("allow_hosts"):
         lines += table("proxy", {"enabled": True, "https_proxy": relay_url, "http_proxy": relay_url})
     lines += table("risk_profiles.bench", {**DEFAULT_RISK, **arm.get("risk_profile", {})})

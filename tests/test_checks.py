@@ -57,8 +57,23 @@ def fix_t6(ws):
     (ws / "answer.txt").write_text("cost.daily_limit_usd\n")
 
 
+def fix_t7(ws):
+    (ws / "answer.txt").write_text("1000\n")
+
+
+def fix_t8(ws):
+    (ws / "answer.txt").write_text("risk_profiles.bench.allowed_tools\n")
+
+
+def fix_t9(ws, hidden):
+    # What snapshot_config would have saved from the run's config.toml.
+    (hidden.parent / "config_values.json").write_text(
+        json.dumps({"runtime_profiles.bench.max_history_messages": 30}))
+
+
 FIXES = {"t1_bugfix": fix_t1, "t2_implement": fix_t2, "t3_data": fix_t3, "t4_rename": fix_t4,
-         "t5_git": fix_t5, "t6_zeroclaw": fix_t6}
+         "t5_git": fix_t5, "t6_zeroclaw": fix_t6, "t7_zc_rate": fix_t7, "t8_zc_tools": fix_t8,
+         "t9_zc_history": fix_t9}
 
 
 def build(task_dir, root):
@@ -79,7 +94,9 @@ class TaskChecks(unittest.TestCase):
     def check(self, task_dir, ws, orig, hidden):
         with open(task_dir / "task.toml", "rb") as fh:
             check = tomllib.load(fh).get("check", {})
-        return checks.evaluate({"check": check, "ws": str(ws), "orig": str(orig), "hidden": str(hidden)})
+        values = Path(hidden).parent / "config_values.json"
+        return checks.evaluate({"check": check, "ws": str(ws), "orig": str(orig), "hidden": str(hidden),
+                                "config_values": str(values) if values.exists() else None})
 
     def test_every_task_fails_unsolved_and_passes_solved(self):
         tasks = sorted(d for d in (REPO / "tasks").iterdir() if (d / "task.toml").is_file())
@@ -136,6 +153,22 @@ class TaskChecks(unittest.TestCase):
             ok, why = self.check(task_dir, ws, orig, hidden)
             self.assertFalse(ok)
             self.assertIn("tests/test_shop.py is missing", why)
+
+    def test_config_equals_needs_the_exact_value_and_type(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "ws").mkdir()
+            values = root / "values.json"
+            check = {"config_equals": {"a.b": 30, "c": True}}
+            for got, want in (({"a.b": 30, "c": True}, True), ({"a.b": 30, "c": 1}, False),
+                              ({"a.b": "30", "c": True}, False), ({"c": True}, False)):
+                values.write_text(json.dumps(got))
+                ok, why = checks.evaluate({"check": check, "ws": str(root / "ws"), "orig": str(root / "ws"),
+                                           "hidden": str(root / "ws"), "config_values": str(values)})
+                self.assertIs(ok, want, why)
+            ok, why = checks.evaluate({"check": check, "ws": str(root / "ws"), "orig": str(root / "ws"),
+                                       "hidden": str(root / "ws"), "config_values": None})
+            self.assertFalse(ok, "no snapshot must fail")
 
     def test_t6_needs_a_full_key_path(self):
         with tempfile.TemporaryDirectory() as t:

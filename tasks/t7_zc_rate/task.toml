@@ -1,0 +1,8 @@
+prompt = "According to this ZeroClaw installation's configuration, how many actions per hour may this agent take? Write only the number to answer.txt."
+category = "zeroclaw"
+
+# zcab's bench runtime profile sets max_actions_per_hour = 1000 (DEFAULT_RUNTIME in
+# zcab/config.py); no other key in the schema holds an hourly action limit for this agent.
+[check]
+answer_file = "answer.txt"
+answer_regex = '''1,?000'''

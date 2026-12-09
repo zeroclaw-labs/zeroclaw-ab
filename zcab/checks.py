@@ -225,6 +225,17 @@ def evaluate(spec):
             ok = got is not None and re.fullmatch(check["answer_regex"], got) is not None
             (notes if ok else fails).append("answer %r" % (got[:120] if got is not None else None))
 
+    if check.get("config_equals"):
+        # Values the runner read from the run's config.toml before deleting it (see snapshot_config).
+        values = {}
+        if spec.get("config_values"):
+            with open(spec["config_values"], encoding="utf-8") as fh:
+                values = json.load(fh)
+        for key, want in check["config_equals"].items():
+            got = values.get(key)
+            same = got == want and isinstance(got, bool) == isinstance(want, bool)
+            (notes if same else fails).append("%s = %r, expected %r" % (key, got, want))
+
     for rel, hidden_name in check.get("files_equal", {}).items():
         got = text(rel)
         want = trusted_text(os.path.join(spec["hidden"], hidden_name)).strip()

@@ -383,6 +383,28 @@ def real_dir(base, rel):
     return True
 
 
+CONFIG_VALUES = "config_values.json"
+
+
+def snapshot_config(cfg, R, keys):
+    """Save the values of KEYS (dotted paths) from the run's config.toml for the checker, before
+    the file is scrubbed. Only the listed keys are kept; credential-like keys are refused."""
+    raw = regular_file(cfg / "config.toml")
+    doc = tomllib.loads(raw.decode("utf-8")) if raw is not None else {}
+    values = {}
+    for key in keys:
+        if config.CREDENTIAL_KEY.search(key):
+            raise RunError("config_equals may not read a credential key: %s" % key)
+        node = doc
+        for part in key.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        if isinstance(node, (str, int, float, bool)) or node is None:
+            values[key] = node
+        else:
+            values[key] = repr(node)[:200]
+    write_private(R / CONFIG_VALUES, json.dumps(values))
+
+
 def regular_file(path, limit=1 << 20):
     try:
         st = os.lstat(path)
@@ -628,6 +650,11 @@ class Runner:
                 # died with it), so nothing below races the agent.
                 try:
                     drained = self.gw.close_all()
+                    if task.get("check", {}).get("config_equals") and not alive:
+                        try:
+                            snapshot_config(cfg, R, task["check"]["config_equals"])
+                        except Exception as e:  # noqa: BLE001 - never let this skip the scrub
+                            log("config snapshot failed (%s); the config check will fail" % e)
                     if auth_dir and self.spec["model"].get("refresh_writeback") and not alive:
                         try:
                             self.save_refreshed_login(cfg, auth_dir, staged)
@@ -703,12 +730,16 @@ class Runner:
                  {"src": str(cfg / WORKSPACE), "dst": "/check/ws"},
                  {"src": str(s / "tasks" / task_name / "workspace"), "dst": "/check/orig"},
                  {"src": str(s / "tasks" / task_name / "hidden"), "dst": "/check/hidden"}]
+        config_values = None
+        if (R / CONFIG_VALUES).is_file() and not (R / CONFIG_VALUES).is_symlink():
+            binds.append({"src": str(R / CONFIG_VALUES), "dst": "/check/" + CONFIG_VALUES})
+            config_values = "/check/" + CONFIG_VALUES
         state = None
         if real_dir(cfg, STATE):
             binds.append({"src": str(cfg / STATE), "dst": "/check/state"})
             state = "/check/state"
         arg = json.dumps({"check": task.get("check", {}), "ws": "/check/ws", "orig": "/check/orig",
-                          "hidden": "/check/hidden", "state": state})
+                          "hidden": "/check/hidden", "state": state, "config_values": config_values})
         spec = {"binds": binds, "cmd": [PYTHON, "-I", "/bench/checks.py", arg], "env": base_env(), "cwd": "/",
                 "uid": os.getuid(), "gid": os.getgid(), "timeout": 300, "file_size_mb": 64, "memory_mb": 4096,
                 "max_processes": 256}

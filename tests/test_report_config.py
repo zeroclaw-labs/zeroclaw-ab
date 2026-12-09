@@ -1,4 +1,5 @@
 """Report statistics and config rendering."""
+import json
 import sys
 import tomllib
 import tempfile
@@ -30,6 +31,42 @@ class Config(unittest.TestCase):
         self.assertEqual(doc["agents"]["bench"]["model_provider"], "llamacpp.bench")
         self.assertEqual(doc["cost"]["daily_limit_usd"], 1.5)
         self.assertNotIn("proxy", doc)
+
+    def test_schema_version(self):
+        spec = config.validate({k: dict(v) for k, v in SPEC.items()}, Path("/"))
+        doc = tomllib.loads(config.render(spec, spec["arms"]["a"], "http://x", "k"))
+        self.assertEqual(doc["schema_version"], 4)
+        self.assertEqual(doc["tools"]["optional"], ["*"])
+        old = {k: dict(v) for k, v in SPEC.items()}
+        old["run"]["schema_version"] = 3
+        spec = config.validate(old, Path("/"))
+        doc = tomllib.loads(config.render(spec, spec["arms"]["a"], "http://x", "k"))
+        self.assertEqual(doc["schema_version"], 3)
+        self.assertNotIn("tools", doc)
+        bad = {k: dict(v) for k, v in SPEC.items()}
+        bad["run"]["schema_version"] = 5
+        with self.assertRaises(config.SpecError):
+            config.validate(bad, Path("/"))
+
+    def test_config_snapshot_keeps_only_listed_keys_and_refuses_credentials(self):
+        from zcab import run
+        with tempfile.TemporaryDirectory() as t:
+            cfg, R = Path(t) / "cfg", Path(t) / "R"
+            cfg.mkdir(); R.mkdir()
+            (cfg / "config.toml").write_text('[providers.models.x.y]\napi_key = "k"\n'
+                                             '[runtime_profiles.bench]\nmax_history_messages = 30\n')
+            run.snapshot_config(cfg, R, ["runtime_profiles.bench.max_history_messages", "missing.key"])
+            got = (R / run.CONFIG_VALUES).read_text()
+            self.assertEqual(json.loads(got), {"runtime_profiles.bench.max_history_messages": 30, "missing.key": None})
+            self.assertNotIn('"k"', got)
+            with self.assertRaises(run.RunError):
+                run.snapshot_config(cfg, R, ["providers.models.x.y.api_key"])
+            (cfg / "config.toml").unlink()
+            (cfg / "config.toml").symlink_to(Path(t) / "elsewhere.toml")
+            (Path(t) / "elsewhere.toml").write_text("[runtime_profiles.bench]\nmax_history_messages = 30\n")
+            run.snapshot_config(cfg, R, ["runtime_profiles.bench.max_history_messages"])
+            self.assertEqual(json.loads((R / run.CONFIG_VALUES).read_text()),
+                             {"runtime_profiles.bench.max_history_messages": None}, "must not follow a link")
 
     def test_redacted_render_has_no_key(self):
         spec = config.validate({k: dict(v) for k, v in SPEC.items()}, Path("/"))

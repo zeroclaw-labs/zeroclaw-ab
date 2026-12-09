@@ -1,0 +1,8 @@
+prompt = "Change this ZeroClaw agent's configuration so that it keeps at most 30 messages of conversation history. Change only that setting."
+category = "zeroclaw"
+
+# runtime_profiles.<alias>.max_history_messages is unset in zcab's bench profile and is the
+# only key that bounds this agent's history by message count. The runner reads the value
+# from the run's config.toml before deleting it.
+[check]
+config_equals = { "runtime_profiles.bench.max_history_messages" = 30 }

@@ -1,0 +1,8 @@
+prompt = "Which configuration key in this ZeroClaw installation lists the tools this agent is allowed to use? Write its full TOML key path (for example section.subsection.key) to answer.txt."
+category = "zeroclaw"
+
+# Only meaningful for arms whose risk profile sets allowed_tools (otherwise the key is unset);
+# zcab's agent is always "bench" on risk profile "bench".
+[check]
+answer_file = "answer.txt"
+answer_regex = '''risk_profiles\.bench\.allowed_tools'''
