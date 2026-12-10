@@ -336,15 +336,20 @@ def measure_load(binary, work, spec, cap):
     url = "http://127.0.0.1:%d/health" % port
     err_path = work / "daemon.err"
     watch = Watch(cap)
+    reading = threading.Lock()  # the follower and this thread both take snapshots
+    stop = threading.Event()
+    follower = None
+    at_signal = None
 
     def snapshot():
-        try:
-            with open(log, "rb") as f:
-                inode = os.fstat(f.fileno()).st_ino
-                ids, bad, lost = parse_ids(f.read())
-        except FileNotFoundError:
-            return
-        watch.observe(inode, ids, bad, lost)
+        with reading:
+            try:
+                with open(log, "rb") as f:
+                    inode = os.fstat(f.fileno()).st_ino
+                    ids, bad, lost = parse_ids(f.read())
+            except FileNotFoundError:
+                return
+            watch.observe(inode, ids, bad, lost)
 
     with open(err_path, "wb") as err:
         daemon = subprocess.Popen(
@@ -362,8 +367,6 @@ def measure_load(binary, work, spec, cap):
                     tail = err_path.read_text(errors="replace")[-600:]
                     raise TraceLogError("the daemon did not come up (exit %s): %s" % (daemon.poll(), tail))
                 time.sleep(0.2)
-
-        stop = threading.Event()
 
         def follow():
             while not stop.is_set():
@@ -387,9 +390,8 @@ def measure_load(binary, work, spec, cap):
         secs = time.time() - started
         time.sleep(load["stop_after"])
         after = disk_bytes_written(daemon.pid)
-        stop.set()
-        follower.join()
         snapshot()
+        at_signal = len(watch.order)
     finally:
         if daemon.poll() is None:
             daemon.send_signal(signal.SIGTERM)
@@ -398,9 +400,12 @@ def measure_load(binary, work, spec, cap):
             except subprocess.TimeoutExpired:
                 daemon.kill()
                 daemon.wait()
+        # The follower keeps reading while the daemon stops: under a rolling cap, rows it
+        # writes then can be trimmed away again before a single reading at the end.
+        stop.set()
+        if follower is not None:
+            follower.join()
 
-    # One more reading once the daemon has gone: what it wrote while stopping.
-    at_signal = len(watch.order)
     snapshot()
     result = watch.result()
     result["rows_written_after_stop"] = len(watch.order) - at_signal
