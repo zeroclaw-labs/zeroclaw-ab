@@ -1,12 +1,12 @@
 {
  "name": "trace-log-burst",
  "kind": "tracelog",
- "started": "2026-12-10T09:12:12Z",
+ "started": "2026-12-10T15:24:54Z",
  "rounds": 3,
  "system": "Darwin arm64",
  "load_average": [
-  19.5,
-  29.7
+  20.7,
+  16.5
  ],
  "startup": {
   "rows": [
@@ -46,5 +46,5 @@
    "description": "rolling log trimmed in batches"
   }
  },
- "finished": "2026-12-10T09:14:27Z"
+ "finished": "2026-12-10T15:26:15Z"
 }

@@ -398,10 +398,11 @@ Studies run with zcab, each with its specs, per-run results and reports:
   configuration tasks without it.
 - [What does the runtime trace log cost, and what do two fixes change?](findings/2026-12-trace-log/)
   (2026-12): at 100 `/health` requests a second with trace-level logging, ZeroClaw master
-  dropped a little over half of its trace events and wrote about the whole log file to
-  disk per row (92 KB at the default cap). With the rolling-trim fix it dropped none and
-  wrote 12 KB per row. With 20,000 rows in the log, the start-up fix took a one-shot
-  command from about 147 ms to about 40 ms.
+  dropped about half of its trace events and wrote about the whole log file to disk per
+  row (91 KB at the default cap). With the rolling-trim fix it dropped none and wrote
+  12 KB per row. A faster burst, about 5,000 events a second, still made the fixed build
+  drop 7% to 13%, against 86% on master. With 20,000 rows in the log, the start-up fix
+  took a one-shot command from about 109 ms to about 31 ms.
 
 ## Reference results
 

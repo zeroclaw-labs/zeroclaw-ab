@@ -1,6 +1,6 @@
 # trace-log-burst
 
-Trace-log benchmark, 2026-12-10, 3 round(s), on Darwin arm64. Figures are medians over the rounds. The machine's 1-minute load average was 19.5 at the start and 29.7 at the end.
+Trace-log benchmark, 2026-12-10, 3 round(s), on Darwin arm64. Figures are medians over the rounds. The machine's 1-minute load average was 20.7 at the start and 16.5 at the end.
 
 | Arm | Binary | Version | sha256 | Description |
 |---|---|---|---|---|
@@ -14,11 +14,11 @@ Wall time of `zeroclaw providers` with this many current-format rows already in 
 
 | Median, rows in the log | `master` | `pr13199` | `pr13201` |
 |---|---|---|---|
-| 0 | 39.0 ms | 43.3 ms (+4.3 ms) | 41.5 ms (+2.5 ms) |
+| 0 | 23.7 ms | 24.4 ms (+0.7 ms) | 23.3 ms (-0.5 ms) |
 
 | Fastest run, rows in the log | `master` | `pr13199` | `pr13201` |
 |---|---|---|---|
-| 0 | 33.1 ms | 31.6 ms (-1.5 ms) | 31.3 ms (-1.8 ms) |
+| 0 | 21.8 ms | 23.2 ms (+1.3 ms) | 22.1 ms (+0.2 ms) |
 
 ## Load, `log_persistence_max_entries = 200`
 
@@ -26,13 +26,14 @@ One daemon at `--log-level trace`, 4,000 `GET /health` requests sent back to bac
 
 | | `master` | `pr13199` | `pr13201` |
 |---|---|---|---|
-| Rows that reached the file | 2,429 | 2,110 | 16,036 |
-| Events dropped (`writer queue full`) | 12,897 | 13,391 | 0 |
-| Times the file was replaced (seen) | 994 | 801 | 305 |
+| Seconds to send the requests | 5.6 s | 5.6 s | 3.2 s |
+| Rows that reached the file | 1,691 | 1,764 | 14,603 |
+| Events dropped (`writer queue full`) | 13,866 | 13,807 | 1,433 |
+| Times the file was replaced (seen) | 674 | 665 | 243 |
 | Most rows in the file | 201 | 201 | 251 |
 | Fewest rows once full | 200 | 200 | 200 |
 | Temp files left after stopping | 1 | 1 | 0 |
-| Daemon disk writes | 219 MB | 188 MB | 185 MB |
-| Daemon disk writes per row | 90.0 KB | 88.9 KB | 11.6 KB |
+| Daemon disk writes | 146 MB | 153 MB | 168 MB |
+| Daemon disk writes per row | 86.5 KB | 86.8 KB | 11.5 KB |
 
 Across every run at this cap: snapshots with a row missing from between two surviving rows 0, snapshots out of order 0, invalid lines 0, failed writes 0, failed requests 0.
