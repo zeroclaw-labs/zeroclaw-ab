@@ -518,6 +518,7 @@ def render(meta, rows):
                 "| | " + " | ".join("`%s`" % n for n in names) + " |", "|---|" + "---|" * len(names)]
         per_arm = {n: [r for r in rows if r["kind"] == "load" and r["size"] == cap and r["arm"] == n] for n in names}
         lines = [
+            ("Seconds to send the requests", "load_secs", "%.1f s"),
             ("Rows that reached the file", "rows_written", "%d"),
             ("Events dropped (`%s`)" % DROP_WARNING, "events_dropped", "%d"),
             ("Times the file was replaced (seen)", "file_replacements_seen", "%d"),

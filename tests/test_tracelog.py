@@ -136,6 +136,7 @@ class Report(unittest.TestCase):
         self.assertIn("| Fastest run, rows in the log | `master` | `pr` |", text)
         self.assertIn("| 20,000 | 90.0 ms | 24.0 ms (-66.0 ms) |", text)
         self.assertIn("sent back to back", text)
+        self.assertIn("| Seconds to send the requests | 3.0 s | 3.0 s |", text)
         self.assertIn("| Events dropped (`writer queue full`) | 500 | 0 |", text)
         self.assertIn("| Rows that reached the file | 1,000 | 4,000 |", text)
         self.assertIn("| Daemon disk writes | 80 MB | n/a |", text)

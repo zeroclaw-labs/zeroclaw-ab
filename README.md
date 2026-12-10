@@ -359,6 +359,8 @@ It takes two kinds of measurement, rotating which arm goes first:
 - **Load.** One daemon runs with `log_persistence = "rolling"` at the given cap and
   `--log-level trace`, and receives local `GET /health` requests. The benchmark reads the
   trace file every `poll_ms` from outside and reports:
+  - **Seconds to send the requests**. With `rate = 0` the requests go back to back, so
+    this shows how fast the load arrived: a busier machine sends a gentler burst.
   - **Rows that reached the file**, counted by row id.
   - **Events dropped**: the daemon's own `log: writer queue full; dropping event`
     warnings on stderr. ZeroClaw drops a trace event when its writer queue is full. The
