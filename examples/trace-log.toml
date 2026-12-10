@@ -1,0 +1,23 @@
+# Measure what the runtime trace log costs two ZeroClaw builds, for example master
+# against a pull request branch. No model is needed, and it runs on Linux and macOS:
+#   ./zcab.py tracelog experiments/trace-log.toml
+
+[run]
+name = "trace-log-master-vs-pr"
+rounds = 3
+
+[startup]
+rows = [0, 200, 20000]   # rows already in the trace log when a one-shot command is timed
+runs = 20                # timed runs per round
+
+[load]
+caps = [200, 2000]       # log_persistence_max_entries values to test
+requests = 3000          # GET /health requests per run
+rate = 100               # requests a second; 0 sends them back to back
+
+[arms.master]            # the first arm is the baseline
+binary = "../bin/zeroclaw-master"
+
+[arms.pr]
+binary = "../bin/zeroclaw-pr"
+description = "shown in the report"
