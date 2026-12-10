@@ -1,4 +1,4 @@
-"""Command line: zcab run | report | tasks | probe | selftest."""
+"""Command line: zcab run | report | tasks | probe | selftest | tracelog."""
 import argparse
 import shutil
 import sys
@@ -6,7 +6,9 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import config, report, run, stub_model
+import json
+
+from . import config, report, run, stub_model, tracelog
 
 
 def cmd_run(args):
@@ -17,7 +19,20 @@ def cmd_run(args):
 
 
 def cmd_report(args):
-    print(report.write(Path(args.session)))
+    session = Path(args.session)
+    try:
+        kind = json.loads((session / "session.json").read_text()).get("kind")
+    except (OSError, ValueError) as e:
+        raise run.RunError("%s: %s" % (session / "session.json", e))
+    print(tracelog.write_report(session) if kind == "tracelog" else report.write(session))
+
+
+def cmd_tracelog(args):
+    spec = tracelog.load_spec(args.spec)
+    session, text = tracelog.run(spec, args.out, rounds=args.rounds,
+                                 progress=lambda line: print(line, file=sys.stderr))
+    print(text)
+    print("results: %s" % session, file=sys.stderr)
 
 
 def cmd_tasks(args):
@@ -116,6 +131,11 @@ def main(argv=None):
     s.set_defaults(fn=cmd_tasks)
     s = sub.add_parser("probe", help="check what a sandboxed process can see")
     s.set_defaults(fn=cmd_probe)
+    s = sub.add_parser("tracelog", help="measure what the runtime trace log costs each binary (no model)")
+    s.add_argument("spec")
+    s.add_argument("--out", default="results", help="directory for session folders (default: results)")
+    s.add_argument("--rounds", type=int, help="override [run] rounds")
+    s.set_defaults(fn=cmd_tracelog)
     s = sub.add_parser("selftest", help="end-to-end check with a scripted stub model")
     s.add_argument("--binary", required=True, help="path to a zeroclaw binary")
     s.add_argument("--out", help="keep the session here")
@@ -125,6 +145,6 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         args.fn(args)
-    except (config.SpecError, run.RunError) as e:
+    except (config.SpecError, run.RunError, tracelog.TraceLogError) as e:
         print("zcab: %s" % e, file=sys.stderr)
         sys.exit(2)

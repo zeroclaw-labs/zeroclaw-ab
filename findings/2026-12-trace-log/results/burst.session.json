@@ -1,0 +1,50 @@
+{
+ "name": "trace-log-burst",
+ "kind": "tracelog",
+ "started": "2026-12-10T15:24:54Z",
+ "rounds": 3,
+ "system": "Darwin arm64",
+ "load_average": [
+  20.7,
+  16.5
+ ],
+ "startup": {
+  "rows": [
+   0
+  ],
+  "runs": 5,
+  "command": [
+   "providers"
+  ]
+ },
+ "load": {
+  "caps": [
+   200
+  ],
+  "requests": 4000,
+  "rate": 0,
+  "log_level": "trace",
+  "poll_ms": 10
+ },
+ "arms": {
+  "master": {
+   "binary": "zeroclaw-master",
+   "sha256": "e5fa49b9eeac132eaddae6f5da576d5ca0681ebee9fd0de59fe9ea28bde48336",
+   "version": "zeroclaw 0.9.0 (v0.9.0-443-g0eb77d6372)",
+   "description": "master at 0eb77d6372"
+  },
+  "pr13199": {
+   "binary": "zeroclaw-pr13199",
+   "sha256": "606f6605a0811ba4d2afcf7664e12609e9af4ba292e79e9fb1268741f57158ac",
+   "version": "zeroclaw 0.9.0 (v0.9.0-445-gbbf8ff7851)",
+   "description": "start-up check parses only possible legacy rows"
+  },
+  "pr13201": {
+   "binary": "zeroclaw-pr13201",
+   "sha256": "18249ac56f5bc0c60d36e9fa4cb5db3406bd80fe1cda0ee22e828f639d9bc02b",
+   "version": "zeroclaw 0.9.0 (v0.9.0-445-g75e3b45480)",
+   "description": "rolling log trimmed in batches"
+  }
+ },
+ "finished": "2026-12-10T15:26:15Z"
+}

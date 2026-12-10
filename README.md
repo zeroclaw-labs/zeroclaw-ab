@@ -12,6 +12,9 @@ tokens from ZeroClaw's own usage ledger, wall time, tool calls and command-polic
 refusals. Then it writes a report that compares each arm with the first one, paired
 by task.
 
+zcab can also compare binaries on what ZeroClaw's runtime trace log costs them, with no
+agent and no model: see [Trace-log benchmark](#trace-log-benchmark).
+
 Each run happens in a sandbox that sees its own workspace plus read-only system files
 (`/usr` and a few files from `/etc`), and can reach only the model. Nothing in it can
 read your home directory or your real ZeroClaw configuration. The sandbox protects your
@@ -32,6 +35,9 @@ machine from the agent; it does not stop a model that sets out to game the task 
   (llama.cpp, vLLM, Ollama) or a hosted API.
 
 No Python packages are needed.
+
+The [trace-log benchmark](#trace-log-benchmark) needs only Python 3.11 or newer and the
+binaries, and also runs on macOS.
 
 ## Quick start
 
@@ -314,6 +320,74 @@ can quote anything the agent read. Review a session before sharing it.
   (provider load, rate limits) across arms, but doesn't remove it; a shared prompt
   cache can still favour whichever arm runs second on a task.
 
+## Trace-log benchmark
+
+`./zcab.py tracelog <spec>` compares binaries on what the runtime trace log
+(`data/state/runtime-trace.jsonl`) costs them. It starts no agent and reaches no model.
+
+```toml
+[run]
+name = "trace-log-master-vs-pr"
+rounds = 3               # every measurement runs this many times per arm
+# schema_version = 4     # config schema to write, as for agent runs
+
+[startup]
+rows = [0, 200, 20000]   # rows already in the trace log when a one-shot command is timed
+runs = 20                # timed runs per round
+# command = ["providers"]
+
+[load]
+caps = [200, 2000]       # log_persistence_max_entries values to test
+requests = 3000          # GET /health requests per run
+rate = 100               # requests a second; 0 sends them back to back
+# log_level = "trace"
+# poll_ms = 10           # how often the trace file is read
+
+[arms.master]            # the first arm is the baseline
+binary = "bin/zeroclaw-master"
+
+[arms.pr]
+binary = "bin/zeroclaw-pr"
+```
+
+It takes two kinds of measurement, rotating which arm goes first:
+
+- **Start-up.** A synthetic log of current-format rows, about 700 bytes each, is written
+  to a fresh config directory, and `zeroclaw providers` is timed. The report gives the
+  median wall time per arm and its difference from the baseline. With 0 rows there is no
+  log file, which shows what the rest of start-up costs.
+- **Load.** One daemon runs with `log_persistence = "rolling"` at the given cap and
+  `--log-level trace`, and receives local `GET /health` requests. The benchmark reads the
+  trace file every `poll_ms` from outside and reports:
+  - **Seconds to send the requests**. With `rate = 0` the requests go back to back, so
+    this shows how fast the load arrived: a busier machine sends a gentler burst.
+  - **Rows that reached the file**, counted by row id.
+  - **Events dropped**: the daemon's own `log: writer queue full; dropping event`
+    warnings on stderr. ZeroClaw drops a trace event when its writer queue is full. The
+    daemon runs with `-v`, without which it does not print the warning.
+  - **Times the file was replaced**: a rolling trim writes a new file and renames it into
+    place. A daemon that replaces the file faster than `poll_ms` is undercounted.
+  - **Most rows in the file** and **fewest rows once full**, against the cap.
+  - **Temp files left after stopping**: `runtime-trace.tmp.*` files next to the log once
+    the daemon has been sent SIGTERM.
+  - **Daemon disk writes**: the whole process's bytes written during the load, from
+    `/proc/<pid>/io` on Linux and `proc_pid_rusage` on macOS; `n/a` elsewhere. It includes
+    everything the daemon writes, not only the trace log.
+  - Under each table, the checks that should stay at zero: a snapshot in which a row is
+    missing from between two rows that are still there (a trim may only drop rows from the
+    front), rows out of order, lines that are not JSON rows, failed writes and failed
+    requests.
+
+How many trace rows a request produces depends on the build and the log level, so
+compare rows written plus events dropped, not requests.
+
+There is no sandbox in this mode. Each binary runs directly, with a config directory
+and `HOME` in a private temporary directory that is removed afterwards, and the daemon
+listens on loopback only. Use it on builds you trust.
+
+Results land in `results/<name>-<timestamp>/` as `summary.md`, `results.json` and
+`session.json`; `./zcab.py report <session>` re-renders the summary.
+
 ## Findings
 
 Studies run with zcab, each with its specs, per-run results and reports:
@@ -322,6 +396,13 @@ Studies run with zcab, each with its specs, per-run results and reports:
   (2026-12): on gpt-6.2-sol, Qwen3.8-27B and claude-opus-5-5, leaving the inlined guide out
   cut input tokens by 55% to 84% without lowering pass rates. Qwen passed more ZeroClaw
   configuration tasks without it.
+- [What does the runtime trace log cost, and what do two fixes change?](findings/2026-12-trace-log/)
+  (2026-12): at 100 `/health` requests a second with trace-level logging, ZeroClaw master
+  dropped about half of its trace events and wrote about the whole log file to disk per
+  row (91 KB at the default cap). With the rolling-trim fix it dropped none and wrote
+  12 KB per row. A faster burst, about 5,000 events a second, still made the fixed build
+  drop 7% to 13%, against 86% on master. With 20,000 rows in the log, the start-up fix
+  took a one-shot command from about 109 ms to about 31 ms.
 
 ## Reference results
 
@@ -361,8 +442,11 @@ local model's one failure used up its 40 steps retrying a refused heredoc.
 
 ## Known limitations
 
-- Linux only, and one run at a time. Not tested on distributions beyond Ubuntu 24.04
-  under WSL2.
+- Agent runs are Linux only, and one run at a time. Not tested on distributions beyond
+  Ubuntu 24.04 under WSL2.
+- The trace-log benchmark has been run on macOS (arm64) only so far. Its load is one
+  endpoint at trace level, which is far more log traffic per request than a default
+  install produces, and its file counts come from polling.
 - Six small Python-centred tasks. They show cost and behaviour differences well, but
   they are not a capability benchmark, and public tasks can leak into training data.
 - Token counts are whatever the provider reports to ZeroClaw.
