@@ -98,8 +98,39 @@ against `on_demand` (12/12 against 6/12) is unlikely to be chance (Fisher's exac
 p = 0.014). Over all three models, `none` passed 33 of 36 ZeroClaw tasks, `inline` 28 and
 `on_demand` 27; neither difference is significant.
 
+### Time and tool calls
+
+Without the guide, claude-opus-5-5 finished sooner and did less. Over all 27 pairs it took 30%
+less time, made 24% fewer model calls and 28% fewer tool calls. On the ZeroClaw tasks alone the
+drop was larger: 48% less time, 38% fewer model calls and 46% fewer tool calls. Qwen took 32%
+less time without the guide, mostly on the coding tasks (46% less), with no clear change in how
+many calls it made. Qwen ran on a local GPU, where time follows the number of tokens the model
+has to read. gpt-6.2-sol's time and calls didn't change clearly either way.
+
+Loading the guide on demand saved neither time nor calls on any model. On claude-opus-5-5 it
+made 11% more tool calls than having the guide inline over all pairs, and on its ZeroClaw tasks
+15% more model calls and 18% more tool calls.
+
+Change in the total against `inline`, over all 27 pairs (95% intervals in brackets):
+
+| Model | Arm | Time | Model calls | Tool calls |
+|---|---|---|---|---|
+| gpt-6.2-sol | none | −3% (−24% to +21%) | +3% (−12% to +20%) | −6% (−21% to +12%) |
+| | on_demand | +7% (−13% to +28%) | +3% (−15% to +22%) | +8% (−7% to +24%) |
+| Qwen3.8-27B | none | **−32%** (−46% to −17%) | −12% (−24% to +1%) | −4% (−11% to +3%) |
+| | on_demand | −3% (−25% to +26%) | +7% (−6% to +21%) | −2% (−12% to +8%) |
+| claude-opus-5-5 | none | **−30%** (−40% to −18%) | **−24%** (−32% to −14%) | **−28%** (−38% to −15%) |
+| | on_demand | +4% (−6% to +15%) | +8% (−3% to +18%) | **+11%** (+1% to +23%) |
+
+Median seconds per run (`inline` / `none` / `on_demand`): 49 / 58 / 56 on gpt-6.2-sol,
+118 / 91 / 129 on Qwen and 23 / 17 / 23 on claude-opus-5-5. Time is wall-clock per run, so it
+includes the provider's latency, which varies with load. The tables per task category are in
+[`analysis/time-and-calls.md`](analysis/time-and-calls.md), made by [`metrics.py`](metrics.py)
+from the per-run results.
+
 Full reports: [`reports/`](reports/). Per-run results: [`results/`](results/). Behaviour
-counts from the traces: [`analysis/`](analysis/), made by [`analyze.py`](analyze.py).
+counts from the traces: [`analysis/`](analysis/), made by [`analyze.py`](analyze.py). The logs
+and traces themselves: [`traces/`](traces/), described [below](#logs-and-traces).
 
 ### Most failures followed refused file writes
 
@@ -210,8 +241,37 @@ schema has fewer left to find a write the command policy allows.
 - These sessions ran zcab `0c3a357`, which counted each failed tool call twice. The
   "Tool failures" column in `reports/` is doubled; `analyze.py` recounts from the traces.
   Pass rates, tokens and policy refusals are unaffected.
-- Traces aren't published: they hold every tool output, and the agent could read its own
-  provider credentials during a run.
+
+## Logs and traces
+
+[`traces/`](traces/) has one archive per model with the whole session: 81 runs, 560 files.
+Each run has:
+
+- `runtime-trace.jsonl`: ZeroClaw's runtime trace, with every model call, every tool call
+  with its arguments and output, and every policy refusal;
+- `costs.jsonl`: ZeroClaw's cost ledger, one row per model call;
+- `agent.log`: the agent's final reply;
+- `check.log` and `result.json`: zcab's check and the run's result;
+- `config.generated.toml`, and `config_values.json` on the ZeroClaw tasks: the config the run
+  started from.
+
+Each session also has `session.json`, `results.jsonl`, `summary.md`, `gateway.log` (the
+sandbox's outbound connections) and `tasks/` (the task inputs and the hidden checks). The
+archives leave out the ZeroClaw binaries, the agents' workspaces and ZeroClaw's SQLite session
+and memory files. [`SHA256SUMS`](traces/SHA256SUMS) has their checksums.
+
+The sandbox never held a provider key: zcab's gateway adds credentials outside it, and the
+configs hold placeholders. The one key text an agent printed was already masked by ZeroClaw.
+Before publishing, the extracted archives were scanned with gitleaks and for key, token and
+host patterns. The only match was the placeholder Discord ID `123456789012345678` from
+ZeroClaw's own documentation.
+
+To recompute [`analysis/`](analysis/) from them:
+
+```bash
+mkdir -p /tmp/guide && for f in findings/2026-12-builtin-guide/traces/*.tar.gz; do tar -xzf "$f" -C /tmp/guide; done
+python3 findings/2026-12-builtin-guide/analyze.py /tmp/guide/guide-sol-* > sol.json
+```
 
 ## Suggested changes to ZeroClaw
 
