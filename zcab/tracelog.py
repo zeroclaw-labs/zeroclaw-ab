@@ -33,12 +33,13 @@ from pathlib import Path
 DEFAULTS = {
     "run": {"name": None, "rounds": 3, "schema_version": 4},
     "startup": {"rows": [0, 200, 20000], "runs": 20, "command": ["providers"]},
-    "load": {"caps": [200, 2000], "requests": 3000, "rate": 100, "log_level": "trace", "poll_ms": 10},
+    "load": {"caps": [200, 2000], "requests": 3000, "rate": 100, "log_level": "trace", "poll_ms": 10,
+             "stop_after": 3},
 }
 ARM_KEYS = {"binary", "description"}
 DROP_WARNING = "writer queue full"
+LOST_KEY = "events_lost"
 WRITE_FAILED_WARNING = "worker write failed"
-DRAIN_SECS = 3
 STOP_SECS = 20
 
 
@@ -85,6 +86,9 @@ def validate(doc, base):
     rate = spec["load"]["rate"]
     if type(rate) not in (int, float) or rate < 0:
         raise TraceLogError("[load] rate must be 0 (unthrottled) or a positive number")
+    stop_after = spec["load"]["stop_after"]
+    if type(stop_after) not in (int, float) or stop_after < 0:
+        raise TraceLogError("[load] stop_after must be 0 or a positive number of seconds")
     command = spec["startup"]["command"]
     if not isinstance(command, list) or not command or not all(isinstance(c, str) for c in command):
         raise TraceLogError("[startup] command must be a list of strings")
@@ -137,17 +141,26 @@ def render_config(schema_version, cap=None):
 
 
 def parse_ids(data):
-    """Ids of the complete rows in a snapshot of the trace file, and how many lines were not rows."""
+    """What a snapshot of the trace file holds: the ids of its complete rows, how many lines
+    were not rows, and, for each row in which the writer reports events it could not write,
+    the number it reports."""
     lines = data.split(b"\n")[:-1]  # the last piece is empty, or a row still being written
-    ids, bad = [], 0
+    ids, bad, lost = [], 0, {}
     for line in lines:
         if not line.strip():
             continue
         try:
-            ids.append(json.loads(line)["id"])
+            row = json.loads(line)
+            ids.append(row["id"])
         except (ValueError, KeyError, TypeError):
             bad += 1
-    return ids, bad
+            continue
+        if LOST_KEY.encode() in line:
+            attributes = row.get("attributes")
+            count = attributes.get(LOST_KEY) if isinstance(attributes, dict) else None
+            if type(count) is int:
+                lost[row["id"]] = count
+    return ids, bad, lost
 
 
 class Watch:
@@ -169,12 +182,14 @@ class Watch:
         self.most_rows_missing = 0
         self.snapshots_out_of_order = 0
         self.invalid_lines = 0
+        self.lost = {}
         self._full = False
 
-    def observe(self, inode, ids, bad):
+    def observe(self, inode, ids, bad, lost=None):
         self.inodes.add(inode)
         self.samples += 1
         self.invalid_lines = max(self.invalid_lines, bad)
+        self.lost.update(lost or {})
         for row in ids:
             if row not in self.order:
                 self.order[row] = len(self.order)
@@ -204,6 +219,7 @@ class Watch:
             "most_rows_missing": self.most_rows_missing,
             "snapshots_out_of_order": self.snapshots_out_of_order,
             "invalid_lines": self.invalid_lines,
+            "events_lost_reported": sum(self.lost.values()),
         }
 
 
@@ -319,6 +335,17 @@ def measure_load(binary, work, spec, cap):
     port = _free_port()
     url = "http://127.0.0.1:%d/health" % port
     err_path = work / "daemon.err"
+    watch = Watch(cap)
+
+    def snapshot():
+        try:
+            with open(log, "rb") as f:
+                inode = os.fstat(f.fileno()).st_ino
+                ids, bad, lost = parse_ids(f.read())
+        except FileNotFoundError:
+            return
+        watch.observe(inode, ids, bad, lost)
+
     with open(err_path, "wb") as err:
         daemon = subprocess.Popen(
             [binary, "--config-dir", str(cfg), "--log-level", load["log_level"], "-v",
@@ -336,17 +363,7 @@ def measure_load(binary, work, spec, cap):
                     raise TraceLogError("the daemon did not come up (exit %s): %s" % (daemon.poll(), tail))
                 time.sleep(0.2)
 
-        watch = Watch(cap)
         stop = threading.Event()
-
-        def snapshot():
-            try:
-                with open(log, "rb") as f:
-                    inode = os.fstat(f.fileno()).st_ino
-                    ids, bad = parse_ids(f.read())
-            except FileNotFoundError:
-                return
-            watch.observe(inode, ids, bad)
 
         def follow():
             while not stop.is_set():
@@ -368,7 +385,7 @@ def measure_load(binary, work, spec, cap):
                 if wait > 0:
                     time.sleep(wait)
         secs = time.time() - started
-        time.sleep(DRAIN_SECS)
+        time.sleep(load["stop_after"])
         after = disk_bytes_written(daemon.pid)
         stop.set()
         follower.join()
@@ -382,7 +399,11 @@ def measure_load(binary, work, spec, cap):
                 daemon.kill()
                 daemon.wait()
 
+    # One more reading once the daemon has gone: what it wrote while stopping.
+    at_signal = len(watch.order)
+    snapshot()
     result = watch.result()
+    result["rows_written_after_stop"] = len(watch.order) - at_signal
     result.update(count_warnings(err_path.read_text(errors="replace")))
     result["requests_failed"] = failed
     result["load_secs"] = round(secs, 2)
@@ -468,6 +489,11 @@ def _num(value, fmt="%d"):
     return "n/a" if value is None else (fmt % value if fmt != "%d" else "{:,}".format(round(value)))
 
 
+def _stop_note(load):
+    seconds = load.get("stop_after", 3)
+    return "at once" if not seconds else "after %g s" % seconds
+
+
 def _load_note(load):
     if not load or len(load) != 2 or None in load:
         return ""
@@ -513,14 +539,16 @@ def render(meta, rows):
     pace = "%s a second" % load["rate"] if load["rate"] else "back to back"
     for cap in load["caps"]:
         out += ["", "## Load, `log_persistence_max_entries = %d`" % cap, "",
-                "One daemon at `--log-level %s`, %s `GET /health` requests sent %s."
-                % (load["log_level"], "{:,}".format(load["requests"]), pace), "",
+                "One daemon at `--log-level %s`, %s `GET /health` requests sent %s, then SIGTERM %s."
+                % (load["log_level"], "{:,}".format(load["requests"]), pace, _stop_note(load)), "",
                 "| | " + " | ".join("`%s`" % n for n in names) + " |", "|---|" + "---|" * len(names)]
         per_arm = {n: [r for r in rows if r["kind"] == "load" and r["size"] == cap and r["arm"] == n] for n in names}
         lines = [
             ("Seconds to send the requests", "load_secs", "%.1f s"),
             ("Rows that reached the file", "rows_written", "%d"),
+            ("Of those, written after the stop signal", "rows_written_after_stop", "%d"),
             ("Events dropped (`%s`)" % DROP_WARNING, "events_dropped", "%d"),
+            ("Events the log reports as lost", "events_lost_reported", "%d"),
             ("Times the file was replaced (seen)", "file_replacements_seen", "%d"),
             ("Most rows in the file", "max_rows", "%d"),
             ("Fewest rows once full", "min_rows_once_full", "%d"),
