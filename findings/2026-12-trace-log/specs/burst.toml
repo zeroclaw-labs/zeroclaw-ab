@@ -1,0 +1,26 @@
+# The same three builds with requests sent back to back, at the default cap.
+
+[run]
+name = "trace-log-burst"
+rounds = 3
+
+[startup]
+rows = [0]
+runs = 5
+
+[load]
+caps = [200]
+requests = 4000
+rate = 0
+
+[arms.master]
+binary = "../../../bin/zeroclaw-master"
+description = "master at 0eb77d6372"
+
+[arms.pr13199]
+binary = "../../../bin/zeroclaw-pr13199"
+description = "start-up check parses only possible legacy rows"
+
+[arms.pr13201]
+binary = "../../../bin/zeroclaw-pr13201"
+description = "rolling log trimmed in batches"

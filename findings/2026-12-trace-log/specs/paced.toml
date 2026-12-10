@@ -1,0 +1,27 @@
+# ZeroClaw master against the two trace-log pull requests, 100 requests a second.
+# Build each revision (see ../README.md) and put the binaries in bin/ at the repo root.
+
+[run]
+name = "trace-log-paced"
+rounds = 3
+
+[startup]
+rows = [0, 200, 2000, 20000]
+runs = 20
+
+[load]
+caps = [200, 2000]
+requests = 3000
+rate = 100
+
+[arms.master]
+binary = "../../../bin/zeroclaw-master"
+description = "master at 0eb77d6372"
+
+[arms.pr13199]
+binary = "../../../bin/zeroclaw-pr13199"
+description = "start-up check parses only possible legacy rows"
+
+[arms.pr13201]
+binary = "../../../bin/zeroclaw-pr13201"
+description = "rolling log trimmed in batches"

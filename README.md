@@ -394,6 +394,13 @@ Studies run with zcab, each with its specs, per-run results and reports:
   (2026-12): on gpt-6.2-sol, Qwen3.8-27B and claude-opus-5-5, leaving the inlined guide out
   cut input tokens by 55% to 84% without lowering pass rates. Qwen passed more ZeroClaw
   configuration tasks without it.
+- [What does the runtime trace log cost, and what do two fixes change?](findings/2026-12-trace-log/)
+  (2026-12): at 100 `/health` requests a second with trace-level logging, ZeroClaw master
+  dropped a little over half of its trace events and wrote about the whole log file to
+  disk per row (92 KB at the default cap). With the rolling-trim fix it dropped none and
+  wrote 12 KB per row. With 20,000 rows in the log, the start-up fix took a one-shot
+  command from about 147 ms to about 40 ms.
+
 ## Reference results
 
 The scripts this harness grew out of produced the numbers in ZeroClaw's "Choosing a
