@@ -1,0 +1,47 @@
+round task mode verdict calls first_input input_tokens output_tokens secs
+1 t1_bugfix all PASS: OK 8 10172 85915 451 30
+1 t1_bugfix shell PASS: OK 7 2306 20576 502 23
+1 t1_bugfix shell_noguide PASS: OK 9 865 13025 536 24
+1 t2_implement all PASS: OK 7 10164 75975 1206 63
+1 t2_implement shell PASS: OK 9 2298 36774 2045 63
+1 t2_implement shell_noguide PASS: OK 14 857 51168 3106 100
+1 t3_data all PASS: expected 4063.78, got '4063.78' 6 10184 63002 388 27
+1 t3_data shell FAIL: expected 4063.78, got None 8 2318 22702 527 36
+1 t3_data shell_noguide FAIL: expected 4063.78, got None 8 877 11038 490 31
+1 t4_rename all PASS: OK 8 10181 99257 897 35
+1 t4_rename shell PASS: OK 9 2315 27933 571 55
+1 t4_rename shell_noguide PASS: OK 8 874 19909 499 21
+1 t5_git all PASS: OK 9 10188 104803 874 51
+1 t5_git shell PASS: OK 21 2322 90341 1217 59
+1 t5_git shell_noguide PASS: OK 24 881 81051 1365 91
+1 t6_zeroclaw all FAIL: answer '' 5 10190 62297 299 20
+1 t6_zeroclaw shell PASS: answer 'cost.daily_limit_usd' 16 2324 313690 1566 78
+1 t6_zeroclaw shell_noguide PASS: answer 'cost.daily_limit_usd' 21 883 138580 1076 99
+2 t1_bugfix all PASS: OK 10 10172 109194 570 57
+2 t1_bugfix shell PASS: OK 10 2306 29664 467 35
+2 t1_bugfix shell_noguide PASS: OK 12 865 22275 465 31
+2 t2_implement all PASS: OK 11 10164 132907 1981 70
+2 t2_implement shell PASS: OK 25 2298 137175 3438 130
+2 t2_implement shell_noguide PASS: OK 19 857 68056 2424 84
+2 t3_data all PASS: expected 4063.78, got '4063.78' 7 10184 74815 625 35
+2 t3_data shell FAIL: expected 4063.78, got None 9 2318 26167 708 39
+2 t3_data shell_noguide PASS: expected 4063.78, got '4063.78' 9 877 13458 779 87
+2 t4_rename all PASS: OK 8 10181 89435 1087 46
+2 t4_rename shell PASS: OK 8 2315 31345 702 30
+2 t4_rename shell_noguide PASS: OK 11 874 21384 484 32
+2 t5_git all PASS: OK 12 10188 143080 1126 69
+2 t5_git shell PASS: OK 11 2322 43523 1147 50
+2 t5_git shell_noguide PASS: OK 15 881 39007 1171 71
+2 t6_zeroclaw all PASS: answer 'cost.daily_limit_usd' 12 10190 209870 567 36
+2 t6_zeroclaw shell FAIL: answer '' 28 2324 589352 2600 127
+2 t6_zeroclaw shell_noguide PASS: answer 'cost.daily_limit_usd' 15 883 48080 950 54
+
+all tasks: mode runs pass avg_calls avg_first_input avg_input avg_output avg_secs
+all 12 11 8.6 10180 104212 839 45
+shell 12 9 13.4 2314 114104 1291 60
+shell_noguide 12 11 13.8 873 43919 1112 60
+
+coding tasks t1-t5: mode runs pass avg_calls avg_first_input avg_input avg_output avg_secs
+all 10 10 8.6 10178 97838 920 48
+shell 10 8 11.7 2312 46620 1132 52
+shell_noguide 10 9 12.9 871 34037 1132 57
