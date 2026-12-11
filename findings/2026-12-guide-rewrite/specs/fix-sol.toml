@@ -1,0 +1,43 @@
+# Does the guide help once its advice works? Same as guide2-sol, ZeroClaw tasks only, with the shell tool passing ZEROCLAW_CONFIG_DIR on (workaround for the config-dir bug).
+[run]
+name = "guidefix-sol"
+tasks = ["t6_zeroclaw", "t7_zc_rate", "t8_zc_tools", "t9_zc_history"]
+rounds = 3
+timeout_secs = 1200
+seed = 1
+
+[model]
+provider_ref = "openai.bench"
+auth_dir = "~/zcab-auth"
+refresh_writeback = true
+allow_hosts = ["chatgpt.com:443", "auth.openai.com:443", "api.openai.com:443", "ab.chatgpt.com:443"]
+provider_toml = '''
+[providers.models.openai.bench]
+model = "gpt-6.2-sol"
+wire_api = "responses"
+requires_openai_auth = true
+provider_extra = '{"reasoning":{"effort":"medium"}}'
+context_window = 400000
+'''
+
+# Binary: master 64888dc55d + #13151 + #13203 (built-in skills off by default)
+# + #13218 (config schema --path fragment) + the guide rewrite (0f6bebc192).
+
+# Shell only with the rewritten guide inlined in every request.
+[arms.inline]
+binary = "../../../bin/zeroclaw-guide2"
+description = 'allowed_tools = ["shell"], builtin_skills = true: rewritten guide inlined'
+risk_profile = { allowed_tools = ["shell"], shell_env_passthrough = ["ZEROCLAW_CONFIG_DIR"] }
+runtime_profile = { builtin_skills = true }
+
+[arms.none]
+binary = "../../../bin/zeroclaw-guide2"
+description = 'allowed_tools = ["shell"], builtin_skills = false: no guide'
+risk_profile = { allowed_tools = ["shell"], shell_env_passthrough = ["ZEROCLAW_CONFIG_DIR"] }
+runtime_profile = { builtin_skills = false }
+
+[arms.on_demand]
+binary = "../../../bin/zeroclaw-guide2"
+description = 'allowed_tools = ["shell", "read_skill"], builtin_skills = true: rewritten guide listed, read on demand'
+risk_profile = { allowed_tools = ["shell", "read_skill"], shell_env_passthrough = ["ZEROCLAW_CONFIG_DIR"] }
+runtime_profile = { builtin_skills = true }

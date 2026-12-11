@@ -1,0 +1,39 @@
+# Does the rewritten zeroclaw-docs guide (config values first) help? Local Qwen3.8-27B (llama-qwen38 on :8083).
+[run]
+name = "guide2-qwen"
+rounds = 3
+timeout_secs = 1200
+seed = 1
+
+[model]
+provider_ref = "llamacpp.bench"
+upstream = "127.0.0.1:8083"
+provider_toml = '''
+[providers.models.llamacpp.bench]
+uri = "{relay_url}/v1"
+model = "qwen3.8-27b"
+api_key = "not-a-secret"
+context_window = 262144
+'''
+
+# Binary: master 64888dc55d + #13151 + #13203 (built-in skills off by default)
+# + #13218 (config schema --path fragment) + the guide rewrite (0f6bebc192).
+
+# Shell only with the rewritten guide inlined in every request.
+[arms.inline]
+binary = "../../../bin/zeroclaw-guide2"
+description = 'allowed_tools = ["shell"], builtin_skills = true: rewritten guide inlined'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = true }
+
+[arms.none]
+binary = "../../../bin/zeroclaw-guide2"
+description = 'allowed_tools = ["shell"], builtin_skills = false: no guide'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = false }
+
+[arms.on_demand]
+binary = "../../../bin/zeroclaw-guide2"
+description = 'allowed_tools = ["shell", "read_skill"], builtin_skills = true: rewritten guide listed, read on demand'
+risk_profile = { allowed_tools = ["shell", "read_skill"] }
+runtime_profile = { builtin_skills = true }

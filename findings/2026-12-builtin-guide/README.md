@@ -2,6 +2,14 @@
 
 Measured 2026-12-09 on gpt-6.2-sol, Qwen3.8-27B and claude-opus-5-5.
 
+> **Follow-up, 2026-12-10:** [a second test](../2026-12-guide-rewrite/) measured the first two
+> changes suggested at the end of this page. It also found a ZeroClaw bug in the shell tool that
+> makes an agent's own `zeroclaw` commands read a different installation
+> ([ZeroClaw #13259](https://github.com/zeroclaw-labs/zeroclaw/issues/13259)). None of the runs
+> below that answered `tools.optional` for t8 reached the agent's own config, so that bug, not
+> only the schema route, explains those answers. A follow-up on 2026-12-11 worked around the bug;
+> then the inlined guide halved the input tokens agents spent finding the answer.
+
 ## The question
 
 ZeroClaw ships one skill inside the binary, `zeroclaw-docs`, a guide to operating ZeroClaw

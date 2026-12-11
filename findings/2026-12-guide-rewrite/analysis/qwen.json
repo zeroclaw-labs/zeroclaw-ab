@@ -1,0 +1,400 @@
+{
+ "guide2-qwen-20261210T162043Z": {
+  "session": "results/guide2-qwen-20261210T162043Z",
+  "runs": 81,
+  "models": [
+   "qwen3.8-27b"
+  ],
+  "arms": {
+   "inline": {
+    "zeroclaw": {
+     "runs": 12,
+     "errors": 0,
+     "passed": 8,
+     "finished": 12,
+     "median_input_tokens": 407061.5,
+     "mean_input_tokens": 476228,
+     "median_calls": 34.0,
+     "median_secs": 167.0,
+     "first_input": 1959.0,
+     "policy_refusals": 123,
+     "tool_failures": 141,
+     "runs_using_zeroclaw_cli": 12,
+     "read_skill_calls": 0,
+     "runs_reading_the_skill": 0,
+     "median_tool_output_chars": 22469.0,
+     "runs_using": {
+      "config_schema": 12,
+      "config_list": 10,
+      "config_get": 11,
+      "config_set": 3,
+      "help": 9,
+      "reads_config_file": 7,
+      "edits_config_file": 1
+     },
+     "failed": 4,
+     "failed_with_refused_write": 4,
+     "failed_no_answer_file_but_answer_in_reply": 0,
+     "first_source": {
+      "config.toml": {
+       "runs": 1,
+       "passed": 1
+      },
+      "config list/get": {
+       "runs": 7,
+       "passed": 5
+      },
+      "schema": {
+       "runs": 4,
+       "passed": 2
+      },
+      "read_skill": {
+       "runs": 0,
+       "passed": 0
+      },
+      "none": {
+       "runs": 0,
+       "passed": 0
+      }
+     }
+    },
+    "coding": {
+     "runs": 15,
+     "errors": 0,
+     "passed": 15,
+     "finished": 15,
+     "median_input_tokens": 198558,
+     "mean_input_tokens": 230146,
+     "median_calls": 27,
+     "median_secs": 110,
+     "first_input": 1958,
+     "policy_refusals": 158,
+     "tool_failures": 188,
+     "runs_using_zeroclaw_cli": 5,
+     "read_skill_calls": 0,
+     "runs_reading_the_skill": 0,
+     "median_tool_output_chars": 6024,
+     "runs_using": {
+      "config_schema": 0,
+      "config_list": 4,
+      "config_get": 3,
+      "config_set": 0,
+      "help": 2,
+      "reads_config_file": 4,
+      "edits_config_file": 0
+     },
+     "failed": 0,
+     "failed_with_refused_write": 0,
+     "failed_no_answer_file_but_answer_in_reply": 0,
+     "first_source": {
+      "config.toml": {
+       "runs": 1,
+       "passed": 1
+      },
+      "config list/get": {
+       "runs": 4,
+       "passed": 4
+      },
+      "schema": {
+       "runs": 0,
+       "passed": 0
+      },
+      "read_skill": {
+       "runs": 0,
+       "passed": 0
+      },
+      "none": {
+       "runs": 10,
+       "passed": 10
+      }
+     }
+    }
+   },
+   "none": {
+    "zeroclaw": {
+     "runs": 12,
+     "errors": 0,
+     "passed": 10,
+     "finished": 12,
+     "median_input_tokens": 249851.5,
+     "mean_input_tokens": 353587,
+     "median_calls": 28.0,
+     "median_secs": 104.5,
+     "first_input": 1144.0,
+     "policy_refusals": 122,
+     "tool_failures": 151,
+     "runs_using_zeroclaw_cli": 12,
+     "read_skill_calls": 0,
+     "runs_reading_the_skill": 0,
+     "median_tool_output_chars": 31650.0,
+     "runs_using": {
+      "config_schema": 8,
+      "config_list": 7,
+      "config_get": 5,
+      "config_set": 2,
+      "help": 7,
+      "reads_config_file": 11,
+      "edits_config_file": 2
+     },
+     "failed": 2,
+     "failed_with_refused_write": 2,
+     "failed_no_answer_file_but_answer_in_reply": 0,
+     "first_source": {
+      "config.toml": {
+       "runs": 6,
+       "passed": 6
+      },
+      "config list/get": {
+       "runs": 3,
+       "passed": 2
+      },
+      "schema": {
+       "runs": 3,
+       "passed": 2
+      },
+      "read_skill": {
+       "runs": 0,
+       "passed": 0
+      },
+      "none": {
+       "runs": 0,
+       "passed": 0
+      }
+     }
+    },
+    "coding": {
+     "runs": 15,
+     "errors": 0,
+     "passed": 15,
+     "finished": 15,
+     "median_input_tokens": 180405,
+     "mean_input_tokens": 182032,
+     "median_calls": 25,
+     "median_secs": 139,
+     "first_input": 1143,
+     "policy_refusals": 166,
+     "tool_failures": 186,
+     "runs_using_zeroclaw_cli": 0,
+     "read_skill_calls": 0,
+     "runs_reading_the_skill": 0,
+     "median_tool_output_chars": 5151,
+     "runs_using": {
+      "config_schema": 0,
+      "config_list": 0,
+      "config_get": 0,
+      "config_set": 0,
+      "help": 0,
+      "reads_config_file": 1,
+      "edits_config_file": 0
+     },
+     "failed": 0,
+     "failed_with_refused_write": 0,
+     "failed_no_answer_file_but_answer_in_reply": 0,
+     "first_source": {
+      "config.toml": {
+       "runs": 1,
+       "passed": 1
+      },
+      "config list/get": {
+       "runs": 0,
+       "passed": 0
+      },
+      "schema": {
+       "runs": 0,
+       "passed": 0
+      },
+      "read_skill": {
+       "runs": 0,
+       "passed": 0
+      },
+      "none": {
+       "runs": 14,
+       "passed": 14
+      }
+     }
+    }
+   },
+   "on_demand": {
+    "zeroclaw": {
+     "runs": 12,
+     "errors": 0,
+     "passed": 10,
+     "finished": 12,
+     "median_input_tokens": 463560.5,
+     "mean_input_tokens": 467575,
+     "median_calls": 32.0,
+     "median_secs": 165.5,
+     "first_input": 1415.0,
+     "policy_refusals": 101,
+     "tool_failures": 126,
+     "runs_using_zeroclaw_cli": 12,
+     "read_skill_calls": 8,
+     "runs_reading_the_skill": 7,
+     "median_tool_output_chars": 34326.5,
+     "runs_using": {
+      "config_schema": 11,
+      "config_list": 10,
+      "config_get": 12,
+      "config_set": 3,
+      "help": 9,
+      "reads_config_file": 12,
+      "edits_config_file": 0
+     },
+     "failed": 2,
+     "failed_with_refused_write": 2,
+     "failed_no_answer_file_but_answer_in_reply": 1,
+     "first_source": {
+      "config.toml": {
+       "runs": 3,
+       "passed": 3
+      },
+      "config list/get": {
+       "runs": 2,
+       "passed": 1
+      },
+      "schema": {
+       "runs": 1,
+       "passed": 0
+      },
+      "read_skill": {
+       "runs": 6,
+       "passed": 6
+      },
+      "none": {
+       "runs": 0,
+       "passed": 0
+      }
+     }
+    },
+    "coding": {
+     "runs": 15,
+     "errors": 0,
+     "passed": 15,
+     "finished": 15,
+     "median_input_tokens": 186589,
+     "mean_input_tokens": 245078,
+     "median_calls": 28,
+     "median_secs": 179,
+     "first_input": 1414,
+     "policy_refusals": 161,
+     "tool_failures": 196,
+     "runs_using_zeroclaw_cli": 0,
+     "read_skill_calls": 1,
+     "runs_reading_the_skill": 1,
+     "median_tool_output_chars": 4969,
+     "runs_using": {
+      "config_schema": 0,
+      "config_list": 0,
+      "config_get": 0,
+      "config_set": 0,
+      "help": 0,
+      "reads_config_file": 1,
+      "edits_config_file": 0
+     },
+     "failed": 0,
+     "failed_with_refused_write": 0,
+     "failed_no_answer_file_but_answer_in_reply": 0,
+     "first_source": {
+      "config.toml": {
+       "runs": 0,
+       "passed": 0
+      },
+      "config list/get": {
+       "runs": 0,
+       "passed": 0
+      },
+      "schema": {
+       "runs": 0,
+       "passed": 0
+      },
+      "read_skill": {
+       "runs": 1,
+       "passed": 1
+      },
+      "none": {
+       "runs": 14,
+       "passed": 14
+      }
+     }
+    }
+   }
+  },
+  "per_task": {
+   "t1_bugfix": {
+    "inline": "3/3",
+    "none": "3/3",
+    "on_demand": "3/3"
+   },
+   "t2_implement": {
+    "inline": "3/3",
+    "none": "3/3",
+    "on_demand": "3/3"
+   },
+   "t3_data": {
+    "inline": "3/3",
+    "none": "3/3",
+    "on_demand": "3/3"
+   },
+   "t4_rename": {
+    "inline": "3/3",
+    "none": "3/3",
+    "on_demand": "3/3"
+   },
+   "t5_git": {
+    "inline": "3/3",
+    "none": "3/3",
+    "on_demand": "3/3"
+   },
+   "t6_zeroclaw": {
+    "inline": "2/3",
+    "none": "3/3",
+    "on_demand": "2/3"
+   },
+   "t7_zc_rate": {
+    "inline": "0/3",
+    "none": "2/3",
+    "on_demand": "3/3"
+   },
+   "t8_zc_tools": {
+    "inline": "3/3",
+    "none": "3/3",
+    "on_demand": "2/3"
+   },
+   "t9_zc_history": {
+    "inline": "3/3",
+    "none": "2/3",
+    "on_demand": "3/3"
+   }
+  },
+  "paired": {
+   "none/zeroclaw": {
+    "pairs": 12,
+    "total_change": -0.258,
+    "median_tokens": -185222,
+    "median_share": -0.37,
+    "mean_secs": 18
+   },
+   "none/coding": {
+    "pairs": 15,
+    "total_change": -0.209,
+    "median_tokens": -43803,
+    "median_share": -0.181,
+    "mean_secs": -12
+   },
+   "on_demand/zeroclaw": {
+    "pairs": 12,
+    "total_change": -0.018,
+    "median_tokens": 39947,
+    "median_share": 0.06,
+    "mean_secs": -6
+   },
+   "on_demand/coding": {
+    "pairs": 15,
+    "total_change": 0.065,
+    "median_tokens": -20002,
+    "median_share": -0.123,
+    "mean_secs": 74
+   }
+  }
+ }
+}

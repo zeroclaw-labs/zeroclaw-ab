@@ -2,7 +2,8 @@
 """Summarise the built-in guide sessions: pass rates, tokens, and what the agents ran.
 
 Usage: python3 findings/2026-12-builtin-guide/analyze.py results/guide-qwen-* results/guide-sol-* ...
-Reads each session's results.jsonl and, per run, the saved runtime trace. Tool failures are
+Reads each session's results.jsonl and, per run, the saved runtime trace. The arms come from the
+session's session.json in spec order; the first is the baseline. Tool failures are
 recounted with the current checks.py (the sessions ran with a version that counted each failed
 call twice). Writes JSON to stdout and Markdown to stderr.
 """
@@ -17,6 +18,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 from zcab import checks  # noqa: E402
 
+# The 12-09 sessions' arms; main() replaces this with each session's own arms.
 ARMS = ("inline", "none", "on_demand")
 
 
@@ -180,9 +182,9 @@ def summarise(rows):
 
 
 def paired(rows):
-    """Per category: arm minus inline over (round, task) pairs where neither run errored.
+    """Per category: arm minus the baseline (the first arm) over (round, task) pairs where neither run errored.
     Token figures use pairs where both runs have full telemetry. `total_change` is the change in
-    the summed input tokens, as a share of inline's sum."""
+    the summed input tokens, as a share of the baseline's sum."""
     by = {(r["round"], r["task"], r["arm"]): r for r in rows}
     out = {}
     for arm in ARMS[1:]:
@@ -191,7 +193,7 @@ def paired(rows):
             for (rnd, task, a), r in by.items():
                 if a != arm or (r.get("category") == "zeroclaw") != (cat == "zeroclaw"):
                     continue
-                base = by.get((rnd, task, "inline"))
+                base = by.get((rnd, task, ARMS[0]))
                 if not base or "error" in (r["status"], base["status"]):
                     continue
                 d_secs.append(r["secs"] - base["secs"])
@@ -210,10 +212,12 @@ def paired(rows):
 
 
 def main(sessions):
+    global ARMS
     result = {}
     md = []
     for s in sessions:
         meta, rows = session_rows(s)
+        ARMS = tuple(meta.get("arms") or ARMS)
         name = meta.get("spec", {}).get("run", {}).get("name") or Path(s).name
         arms, per_task = summarise(rows)
         models = sorted({m for r in rows for m in (r.get("models") or [])})
@@ -245,12 +249,12 @@ def main(sessions):
         for arm, cats in arms.items():
             fs = cats["zeroclaw"]["first_source"]
             md.append("| %s | %s |" % (arm, ", ".join("%s %d (%d)" % (k, v["runs"], v["passed"]) for k, v in fs.items() if v["runs"])))
-        md.append("\n| Arm/category vs inline | Pairs | Total input change | Median pair change | Median share | Mean s change |")
+        md.append("\n| Arm/category vs " + ARMS[0] + " | Pairs | Total input change | Median pair change | Median share | Mean s change |")
         md.append("|---|---|---|---|---|---|")
         for k, p in pairs.items():
             md.append("| %s | %s | %s | %s | %s | %s |" % (k, p["pairs"], p["total_change"], p["median_tokens"],
                                                     p["median_share"], p["mean_secs"]))
-        md.append("\n| Task | " + " | ".join(ARMS) + " |\n|---|---|---|---|")
+        md.append("\n| Task | " + " | ".join(ARMS) + " |\n|---|" + "---|" * len(ARMS))
         for task, arms_ in per_task.items():
             md.append("| %s | %s |" % (task, " | ".join(arms_.get(a, "-") for a in ARMS)))
         md.append("")
