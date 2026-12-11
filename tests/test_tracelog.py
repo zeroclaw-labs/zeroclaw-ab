@@ -158,6 +158,24 @@ class Watching(unittest.TestCase):
         self.assertEqual(w.result()["min_rows_once_full"], 2)
 
 
+class Order(unittest.TestCase):
+    def test_every_arm_goes_first_once_in_every_measurement(self):
+        # Also when the number of measurements in a round is a multiple of the number of arms,
+        # which used to give each measurement the same order in every round.
+        for arms in (["a", "b"], ["a", "b", "c"], ["a", "b", "c", "d"]):
+            for measurements in range(1, 8):
+                for index in range(measurements):
+                    orders = [tracelog.arm_order(arms, rnd, index) for rnd in range(1, len(arms) + 1)]
+                    self.assertEqual(sorted(o[0] for o in orders), arms, (arms, measurements, index))
+                    for o in orders:
+                        self.assertEqual(sorted(o), arms)
+
+    def test_measurements_in_one_round_start_with_different_arms(self):
+        firsts = [tracelog.arm_order(["a", "b", "c"], 1, index)[0] for index in range(3)]
+        self.assertEqual(firsts, ["a", "b", "c"])
+
+
+
 class Report(unittest.TestCase):
     def test_tables_compare_each_arm_with_the_first(self):
         meta = {"name": "demo", "started": "2026-12-10T00:00:00Z", "rounds": 2, "system": "Linux x86_64",

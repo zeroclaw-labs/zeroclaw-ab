@@ -413,6 +413,18 @@ def measure_load(binary, work, spec, cap):
 
 # --- a session ---------------------------------------------------------------------------
 
+def arm_order(names, rnd, index):
+    """The order the arms run in for measurement number `index` (from 0) of round `rnd` (from 1).
+
+    The first arm moves on by one from round to round and from one measurement to the
+    next, so over as many rounds as there are arms each arm goes first once in every
+    measurement. Slow drift on the machine, and anything that favours whichever arm runs
+    first, is then spread across the arms.
+    """
+    start = (rnd - 1 + index) % len(names)
+    return names[start:] + names[:start]
+
+
 def run(spec, out_dir, rounds=None, progress=print):
     rounds = rounds or spec["run"]["rounds"]
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
@@ -432,18 +444,14 @@ def run(spec, out_dir, rounds=None, progress=print):
             "startup": spec["startup"], "load": spec["load"], "arms": arms}
     rows = []
     names = list(spec["arms"])
-    turn = 0
     # The daemon binds a Unix socket under its config directory, and a socket path has to
     # fit in about 100 bytes, so the working directory gets a short path of its own.
     scratch = Path(tempfile.mkdtemp(prefix="zcab-tl-", dir="/tmp" if os.path.isdir("/tmp") else None))
     try:
         for rnd in range(1, rounds + 1):
             plan = [("startup", n) for n in spec["startup"]["rows"]] + [("load", c) for c in spec["load"]["caps"]]
-            for kind, size in plan:
-                # Rotate which arm goes first, so slow drift on the machine is spread across arms.
-                order = names[turn % len(names):] + names[:turn % len(names)]
-                turn += 1
-                for name in order:
+            for index, (kind, size) in enumerate(plan):
+                for name in arm_order(names, rnd, index):
                     binary = spec["arms"][name]["binary"]
                     work = scratch / "w"
                     if kind == "startup":

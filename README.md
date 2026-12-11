@@ -350,7 +350,10 @@ binary = "bin/zeroclaw-master"
 binary = "bin/zeroclaw-pr"
 ```
 
-It takes two kinds of measurement, rotating which arm goes first:
+It takes two kinds of measurement. The arm that goes first moves on by one from round to
+round and from one measurement to the next, so with as many rounds as arms, each arm goes
+first once in every measurement. With a number of rounds that is not a multiple of the
+number of arms, some arms go first once more than others:
 
 - **Start-up.** A synthetic log of current-format rows, about 700 bytes each, is written
   to a fresh config directory, and `zeroclaw providers` is timed. The report gives the
