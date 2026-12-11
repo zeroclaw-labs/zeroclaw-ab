@@ -86,6 +86,56 @@ class Watching(unittest.TestCase):
         self.assertEqual((r["max_rows"], r["min_rows_once_full"]), (5, 4))
         self.assertEqual((r["snapshots_missing_rows"], r["snapshots_out_of_order"]), (0, 0))
 
+    def test_replacements_are_counted_when_inode_numbers_come_back(self):
+        # ext4 gives a freed inode number to the next file, so a writer that renames a
+        # temporary file over the log moves between two numbers.
+        w = tracelog.Watch(cap=3)
+        w.observe(7, ["a", "b", "c"], 0)
+        w.observe(8, ["b", "c", "d"], 0)
+        w.observe(7, ["c", "d", "e"], 0)
+        w.observe(8, ["d", "e", "f"], 0)
+        self.assertEqual(w.result()["file_replacements_seen"], 3)
+
+    def test_a_trim_shows_even_when_the_inode_number_is_the_same(self):
+        # Two replacements between snapshots put the same number back; the first row moved.
+        w = tracelog.Watch(cap=3)
+        w.observe(7, ["a", "b", "c"], 0)
+        w.observe(7, ["c", "d", "e"], 0)
+        self.assertEqual(w.result()["file_replacements_seen"], 1)
+
+    def test_appends_and_an_empty_file_are_not_replacements(self):
+        w = tracelog.Watch(cap=9)
+        w.observe(7, [], 0)
+        w.observe(7, ["a"], 0)
+        w.observe(7, ["a", "b"], 0)
+        w.observe(7, ["a", "b"], 0)
+        self.assertEqual(w.result()["file_replacements_seen"], 0)
+
+    def test_a_new_inode_number_counts_when_the_first_row_is_the_same(self):
+        w = tracelog.Watch(cap=9)
+        w.observe(7, ["a", "b"], 0)
+        w.observe(8, ["a", "b", "c"], 0)                # rewritten without a trim
+        self.assertEqual(w.result()["file_replacements_seen"], 1)
+
+    def test_a_replacement_seen_through_an_empty_reading_counts_once(self):
+        w = tracelog.Watch(cap=9)
+        w.observe(7, ["a", "b"], 0)
+        w.observe(7, [], 0)                             # emptied in place,
+        w.observe(7, ["c"], 0)                          # then written again
+        self.assertEqual(w.result()["file_replacements_seen"], 1)
+        w = tracelog.Watch(cap=9)
+        w.observe(7, ["a", "b"], 0)
+        w.observe(8, [], 0)                             # a new, still empty file,
+        w.observe(8, ["c"], 0)                          # then its first row
+        self.assertEqual(w.result()["file_replacements_seen"], 1)
+
+    def test_two_replacements_either_side_of_an_empty_reading_count_twice(self):
+        w = tracelog.Watch(cap=9)
+        w.observe(7, ["a"], 0)
+        w.observe(8, [], 0)                             # a new, still empty file,
+        w.observe(7, ["b"], 0)                          # then another, on the first one's number
+        self.assertEqual(w.result()["file_replacements_seen"], 2)
+
     def test_a_row_gone_from_the_middle_is_a_loss(self):
         w = tracelog.Watch(cap=10)
         w.observe(1, ["a", "b", "c", "d"], 0)

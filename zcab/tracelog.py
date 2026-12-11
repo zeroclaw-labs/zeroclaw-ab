@@ -156,12 +156,21 @@ class Watch:
     Rows are numbered in the order they are first seen. A snapshot whose rows skip a number
     has lost a row from between two rows that are still there, which a rolling trim must
     never do: it may only drop rows from the front.
+
+    A snapshot counts as one replacement when the file's inode number differs from the
+    snapshot before, or its first row differs from the last first row seen. The inode
+    number alone is not enough: ext4 gives a freed number to the next file created, so a
+    writer that replaces the file by renaming a temporary file over it moves between two
+    numbers, and after two replacements the number is back where it was. A trim also drops
+    rows from the front, which shows either way. Several replacements between two
+    snapshots still count as one, and a writer that rewrote the file in place would be
+    counted too.
     """
 
     def __init__(self, cap):
         self.cap = cap
         self.order = {}
-        self.inodes = set()
+        self.replacements = 0
         self.samples = 0
         self.max_rows = 0
         self.min_rows_once_full = None
@@ -170,9 +179,19 @@ class Watch:
         self.snapshots_out_of_order = 0
         self.invalid_lines = 0
         self._full = False
+        self._inode = None  # the inode number of the snapshot before
+        self._head = None   # the last first row seen in the file with that inode number
 
     def observe(self, inode, ids, bad):
-        self.inodes.add(inode)
+        first = ids[0] if ids else None
+        if self._inode is not None and inode != self._inode:
+            self.replacements += 1
+            self._head = first  # the new file's first row, if it has one yet
+        elif first is not None:
+            if self._head is not None and first != self._head:
+                self.replacements += 1
+            self._head = first
+        self._inode = inode
         self.samples += 1
         self.invalid_lines = max(self.invalid_lines, bad)
         for row in ids:
@@ -196,7 +215,7 @@ class Watch:
     def result(self):
         return {
             "rows_written": len(self.order),
-            "file_replacements_seen": max(len(self.inodes) - 1, 0),
+            "file_replacements_seen": self.replacements,
             "max_rows": self.max_rows,
             "min_rows_once_full": self.min_rows_once_full,
             "snapshots": self.samples,

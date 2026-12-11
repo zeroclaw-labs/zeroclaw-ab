@@ -366,7 +366,10 @@ It takes two kinds of measurement, rotating which arm goes first:
     warnings on stderr. ZeroClaw drops a trace event when its writer queue is full. The
     daemon runs with `-v`, without which it does not print the warning.
   - **Times the file was replaced**: a rolling trim writes a new file and renames it into
-    place. A daemon that replaces the file faster than `poll_ms` is undercounted.
+    place. The benchmark counts the readings in which the file's inode number or its first
+    row had changed since the reading before, so a daemon that replaces the file faster
+    than `poll_ms` is undercounted, and a build that trimmed the file in place would be
+    counted as well.
   - **Most rows in the file** and **fewest rows once full**, against the cap.
   - **Temp files left after stopping**: `runtime-trace.tmp.*` files next to the log once
     the daemon has been sent SIGTERM.
@@ -444,9 +447,9 @@ local model's one failure used up its 40 steps retrying a refused heredoc.
 
 - Agent runs are Linux only, and one run at a time. Not tested on distributions beyond
   Ubuntu 24.04 under WSL2.
-- The trace-log benchmark has been run on macOS (arm64) only so far. Its load is one
-  endpoint at trace level, which is far more log traffic per request than a default
-  install produces, and its file counts come from polling.
+- The trace-log benchmark has been run on macOS (arm64) and on Ubuntu 24.04 under WSL2
+  (x86_64, ext4). Its load is one endpoint at trace level, which is far more log traffic
+  per request than a default install produces, and its file counts come from polling.
 - Six small Python-centred tasks. They show cost and behaviour differences well, but
   they are not a capability benchmark, and public tasks can leak into training data.
 - Token counts are whatever the provider reports to ZeroClaw.
