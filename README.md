@@ -340,6 +340,7 @@ runs = 20                # timed runs per round
 caps = [200, 2000]       # log_persistence_max_entries values to test
 requests = 3000          # GET /health requests per run
 rate = 100               # requests a second; 0 sends them back to back
+# stop_after = 3         # seconds between the last request and SIGTERM; 0 stops at once
 # log_level = "trace"
 # poll_ms = 10           # how often the trace file is read
 
@@ -361,10 +362,16 @@ It takes two kinds of measurement, rotating which arm goes first:
   trace file every `poll_ms` from outside and reports:
   - **Seconds to send the requests**. With `rate = 0` the requests go back to back, so
     this shows how fast the load arrived: a busier machine sends a gentler burst.
-  - **Rows that reached the file**, counted by row id.
+  - **Rows that reached the file**, counted by row id, with the number of those written
+    after the stop signal. With `stop_after = 0` the daemon is stopped while its writer
+    may still have events queued, so this shows whether it writes them before it exits.
   - **Events dropped**: the daemon's own `log: writer queue full; dropping event`
-    warnings on stderr. ZeroClaw drops a trace event when its writer queue is full. The
-    daemon runs with `-v`, without which it does not print the warning.
+    warnings on stderr. Builds that drop a trace event when the writer queue is full
+    print one per event. The daemon runs with `-v`, without which it does not print the
+    warning.
+  - **Events the log reports as lost**: the sum of `attributes.events_lost` over the rows
+    in which the writer records events it could not write. Builds that do not write such
+    rows show 0 here whatever they lost.
   - **Times the file was replaced**: a rolling trim writes a new file and renames it into
     place. A daemon that replaces the file faster than `poll_ms` is undercounted.
   - **Most rows in the file** and **fewest rows once full**, against the cap.
