@@ -426,7 +426,9 @@ def arm_order(names, rnd, index):
 
 
 def run(spec, out_dir, rounds=None, progress=print):
-    rounds = rounds or spec["run"]["rounds"]
+    if rounds is None:
+        rounds = spec["run"]["rounds"]
+    _positive(rounds, "--rounds")
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     session = Path(out_dir).resolve() / ("%s-%s" % (spec["run"]["name"], stamp))
     session.parent.mkdir(parents=True, exist_ok=True)

@@ -174,6 +174,11 @@ class Order(unittest.TestCase):
         firsts = [tracelog.arm_order(["a", "b", "c"], 1, index)[0] for index in range(3)]
         self.assertEqual(firsts, ["a", "b", "c"])
 
+    def test_rounds_on_the_command_line_must_be_positive(self):
+        spec = tracelog.validate({k: dict(v) for k, v in SPEC.items()}, Path("/specs"))
+        for rounds in (0, -1):
+            with self.assertRaises(tracelog.TraceLogError):
+                tracelog.run(spec, "/nonexistent-zcab-out", rounds=rounds)
 
 
 class Report(unittest.TestCase):
