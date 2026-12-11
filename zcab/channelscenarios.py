@@ -19,7 +19,20 @@ OTTO = {"id": 2002, "is_bot": False, "first_name": "Otto", "username": "otto_oth
 GROUP = {"id": -1005006007, "type": "supergroup", "title": "Bench group"}
 FORUM = {"id": -1007008009, "type": "supergroup", "title": "Bench forum", "is_forum": True}
 MENTION = "@" + faketelegram.BOT["username"]
-PNG = b"\x89PNG\r\n\x1a\n" + b"zcab-channel-benchmark-image" * 48
+def _png(width=96, height=64):
+    """A small picture that decodes: a colour gradient, as real PNG bytes."""
+    import struct
+    import zlib
+    rows = b"".join(b"\0" + b"".join(bytes((x * 255 // width, y * 255 // height, 160)) for x in range(width))
+                    for y in range(height))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
+PNG = _png()
 NOTES = b"Meeting notes\n\n- the launch moved to Friday\n- Tess owns the checklist\n"
 
 SCENARIOS = {}
@@ -133,9 +146,9 @@ def _document(stage):
 def _album(stage):
     before = len(stage.bot_messages(TESS["id"]))
     for n in (0, 1):
-        stage.tg.add_file("album-%d" % n, "photos/album_%d.png" % n, PNG + bytes([n]))
+        stage.tg.add_file("album-%d" % n, "photos/album_%d.png" % n, _png(96 + 8 * n, 64))
         message = {"from": TESS, "chat": private(TESS), "media_group_id": "group-77", "photo": [
-            {"file_id": "album-%d" % n, "file_unique_id": "a%d" % n, "file_size": len(PNG) + 1, "width": 800, "height": 800}]}
+            {"file_id": "album-%d" % n, "file_unique_id": "a%d" % n, "file_size": len(_png(96 + 8 * n, 64)), "width": 800, "height": 800}]}
         if n == 0:
             message["caption"] = "two pictures"
         stage.push({"message": message})
@@ -295,11 +308,13 @@ def _stream_long(stage):
 # --- approvals ---------------------------------------------------------------------------
 
 def _wants_tool(stage):
+    """The model asks for 6 x 7 from the calculator once, then reports what came back."""
     def reply(request, record):
         if record["last_role"] == "tool":
             return {"content": "The tool answered: " + record["last"][:300]}
-        from .scriptedmodel import string_param
-        return {"tool": "calculator", "arguments": {string_param(request, "calculator") or "expression": "6*7"}}
+        if "calculator" not in record["tools"]:
+            return {"content": "No calculator was offered."}
+        return {"tool": "calculator", "arguments": {"function": "multiply", "values": [6, 7]}}
     return reply
 
 
@@ -379,10 +394,16 @@ def _new_command(stage):
     stage.turn(text("/new", entities=[{"type": "bot_command", "offset": 0, "length": 4}]), TESS["id"])
 
 
-@scenario("idle", "Lifecycle and failures", "thirty seconds with nothing to do")
+@scenario("idle", "Lifecycle and failures", "a minute with nothing to do")
 def _idle(stage):
+    from .channelbench import process_usage
     stage.marks.append(stage.tg.now_ms())
-    stage.pause(30)
+    cpu_before = process_usage(stage.daemon.pid)[0]
+    stage.pause(60)
+    cpu_after = process_usage(stage.daemon.pid)[0]
+    stage.metrics["idle_polls_per_minute"] = len(stage.tg.calls(stage.marks[0], polls=True))
+    if cpu_before is not None and cpu_after is not None:
+        stage.metrics["idle_cpu_ms_per_minute"] = cpu_after - cpu_before
     stage.notes["health"] = stage.health()
 
 
@@ -399,9 +420,14 @@ def _outage(stage):
     polls = [r["t"] for r in stage.tg.calls(back, polls=True) if r["method"] == "getUpdates"]
     if polls:
         stage.metrics["recovery_ms"] = polls[0] - back
-    stage.turn(text("are you back"), TESS["id"])
-    stage.pause(32)   # the daemon reads a channel's health every 30 s
-    stage.notes["health after"] = stage.health()
+    mark = stage.turn(text("are you back"), TESS["id"])
+    sent = [r["t"] for r in stage.tg.calls(mark) if r["method"] == "sendMessage" and r.get("status") == 200]
+    if sent:
+        stage.metrics["reply_ms"] = sent[0] - mark   # from the message, not from the start of the outage
+    waited = stage.wait_healthy(120)   # the daemon reads a channel's health about every 30 s
+    stage.notes["health recovers"] = waited is not None
+    if waited is not None:
+        stage.metrics["health_ok_ms"] = stage.tg.now_ms() - back
     stage.notes["daemon alive"] = stage.daemon.poll() is None
 
 
@@ -418,19 +444,32 @@ def _revoked(stage):
     stage.metrics["refused_requests"] = len([r for r in stage.tg.calls(polls=True) if r.get("status") == 401])
 
 
+def _after_failed_polls(stage, times, status, description, words, timeout):
+    """Fail the next polls, wait until the channel has taken every failure, then send a message."""
+    stage.marks.append(stage.tg.now_ms())
+    stage.tg.plan("getUpdates", times, status, description)
+    stage.wait(lambda: stage.tg.planned_left("getUpdates") == 0, timeout, "the channel to take the failed polls")
+    stage.metrics["failed_polls"] = len([r for r in stage.tg.calls(stage.marks[0], polls=True)
+                                         if r["method"] == "getUpdates" and r.get("status") == status])
+    before = len(stage.bot_messages(TESS["id"]))
+    mark = stage.tg.push(text(words))
+    stage.wait(lambda: len(stage.bot_messages(TESS["id"])) > before, timeout, "the reply after the failures")
+    sent = [r["t"] for r in stage.tg.calls(mark) if r["method"] == "sendMessage" and r.get("status") == 200]
+    if sent:
+        stage.metrics["after_failures_reply_ms"] = sent[0] - mark
+    stage.settle()
+    stage.notes["daemon alive"] = stage.daemon.poll() is None
+
+
 @scenario("conflict", "Lifecycle and failures", "another consumer takes three polls, then a message")
 def _conflict(stage):
-    stage.tg.plan("getUpdates", 3, 409, "Conflict: terminated by other getUpdates request; "
-                                        "make sure that only one bot instance is running")
-    stage.turn(text("after the conflict"), TESS["id"], timeout=150)
-    stage.notes["daemon alive"] = stage.daemon.poll() is None
+    _after_failed_polls(stage, 3, 409, "Conflict: terminated by other getUpdates request; "
+                                       "make sure that only one bot instance is running", "after the conflict", 180)
 
 
 @scenario("server_errors", "Lifecycle and failures", "three polls answered 502, then a message")
 def _server_errors(stage):
-    stage.tg.plan("getUpdates", 3, 502, "Bad Gateway")
-    stage.turn(text("after the errors"), TESS["id"], timeout=90)
-    stage.notes["daemon alive"] = stage.daemon.poll() is None
+    _after_failed_polls(stage, 3, 502, "Bad Gateway", "after the errors", 120)
 
 
 # --- load --------------------------------------------------------------------------------
@@ -451,12 +490,14 @@ def _latency(stage):
     if times:
         stage.metrics["turn_reply_median_ms"] = statistics.median(times)
         stage.metrics["turn_reply_worst_ms"] = max(times)
+        stage.metrics["reply_ms"] = statistics.median(times)   # the first turn alone says little
 
 
 @scenario("slow_model", "Load", "two people write while the model takes 3 s per answer", peers=["tess_tester", "1001", "otto_other", "2002"])
 def _slow_model(stage):
     def reply(request, record):
-        return {"content": "Echo: " + record["user"][-40:], "delay": 3}
+        from .channelbench import said
+        return {"content": "Echo: " + said(record["user"]), "delay": 3}
     stage.reply = reply
     first = stage.push(text("question from Tess"))
     stage.pause(0.8)

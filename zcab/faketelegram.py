@@ -146,9 +146,31 @@ class FakeTelegram:
     # --- what a scenario does to it ---------------------------------------------------------
 
     def plan(self, method, times, status, description, **parameters):
-        """Answer the next `times` calls of `method` with this refusal."""
+        """Answer the next `times` calls of `method` with this refusal.
+
+        A `getUpdates` that is already waiting counts as the next call: it is answered at once,
+        as a long poll is when the API fails under it.
+        """
         with self.lock:
             self.planned.append([method, times, Refuse(status, description, **parameters)])
+            self.lock.notify_all()
+
+    def poll_waiting(self):
+        """Whether a `getUpdates` is waiting here now: the channel is listening."""
+        with self.lock:
+            return any(r["method"] == "getUpdates" and "status" not in r for r in self.requests)
+
+    def planned_left(self, method):
+        with self.lock:
+            return sum(entry[1] for entry in self.planned if entry[0] == method)
+
+    def _take_planned(self, method):
+        """The refusal planned for this call, if one is left. Call with the lock held."""
+        for entry in self.planned:
+            if entry[0] == method and entry[1] > 0:
+                entry[1] -= 1
+                return entry[2]
+        return None
 
     def add_file(self, file_id, file_path, data):
         self.files[file_id] = (file_path, data)
@@ -204,10 +226,9 @@ class FakeTelegram:
 
     def handle(self, method, body, record):
         with self.lock:
-            for entry in self.planned:
-                if entry[0] == method and entry[1] > 0:
-                    entry[1] -= 1
-                    raise entry[2]
+            refusal = self._take_planned(method)
+        if refusal:
+            raise refusal
         fn = getattr(self, "_m_" + method, None)
         if fn is None:
             if method in SEND_MEDIA:
@@ -237,6 +258,9 @@ class FakeTelegram:
                     return ready
                 if self.down:
                     raise Drop()
+                refusal = self._take_planned("getUpdates")
+                if refusal:
+                    raise refusal
                 if self.poll_serial != mine:
                     raise Refuse(409, "Conflict: terminated by other getUpdates request; "
                                       "make sure that only one bot instance is running")

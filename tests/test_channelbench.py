@@ -82,6 +82,11 @@ class Config(unittest.TestCase):
         options = {"stream": "partial", "approval_timeout": 6, "download_media": True}
         plugin = channelbench.channel_settings("plugin", options, "http://x")
         self.assertEqual((plugin["stream_mode"], plugin["approval_timeout_secs"], plugin["download_media"]), ("partial", 6, True))
+        # A plugin is told who the peers are, and its own name where it has to recognise it.
+        self.assertEqual(plugin["allowed_users"], ["tess_tester", "1001"])
+        self.assertNotIn("bot_username", plugin)
+        named = channelbench.channel_settings("plugin", {"mention_only": True, "peers": ["a"]}, "http://x")
+        self.assertEqual((named["allowed_users"], named["bot_username"]), (["a"], "zcab_bench_bot"))
         builtin = channelbench.channel_settings("builtin", options, "http://x")
         self.assertNotIn("download_media", builtin)   # the built-in channel always fetches files
 
@@ -93,6 +98,8 @@ class Comparison(unittest.TestCase):
     def test_what_differs_between_runs_for_no_reason_is_taken_out(self):
         self.assertEqual(channelbench.normalize_text("[2026-12-10 14:35:15 -05:00] hello"), "[time] hello")
         self.assertEqual(channelbench.normalize_text("approval:9eb2d972ceacdbd7:approve"), "approval:ID:approve")
+        self.assertEqual(channelbench.normalize_text("see [IMAGE:data:image/png;base64,iVBORw0KGgo=] here"),
+                         "see [IMAGE:image/png inline] here")
         self.assertEqual(channelbench.normalize_text("see /tmp/zcab-ch-ab12/w/cfg/workspace/telegram_files/a.png now"),
                          "see <run>/a.png now")
 
@@ -104,8 +111,10 @@ class Comparison(unittest.TestCase):
         self.assertEqual(channelbench.normalize_text(context), "[turn-context] time=<now> channel=plugin sender=tess. More.")
         self.assertEqual(channelbench.said(shown), "hello there")
         view = channelbench.model_view([
-            {"user": channelbench.PRECHECK_PREFIX + " ...", "images": 0, "last_role": "user", "last": ""},
-            {"user": shown, "images": 1, "last_role": "user", "last": shown}])
+            {"system": "", "user": channelbench.PRECHECK_PREFIX + " ...", "images": 0, "last_role": "user", "last": ""},
+            {"system": channelbench.CONSOLIDATION_PREFIX + ". Given ...", "user": "User: hello there", "images": 0,
+             "last_role": "user", "last": ""},
+            {"system": "the agent's prompt", "user": shown, "images": 1, "last_role": "user", "last": shown}])
         self.assertEqual(view, [{"user": "[time] hello there", "images": 1}])
 
     def test_calls_are_counted_by_what_they_do(self):
@@ -188,8 +197,10 @@ class Telegram(unittest.TestCase):
     def test_a_second_consumer_ends_a_waiting_poll_with_409(self):
         first = {}
         waiter = threading.Thread(target=lambda: first.update(answer=call(self.fake, "getUpdates", {"timeout": 20})))
+        self.assertFalse(self.fake.poll_waiting())
         waiter.start()
         time.sleep(0.3)
+        self.assertTrue(self.fake.poll_waiting())
         self.assertEqual(call(self.fake, "getUpdates", {"timeout": 0})[0], 200)
         waiter.join(5)
         self.assertEqual(first["answer"][0], 409)
@@ -304,6 +315,16 @@ class Scenarios(unittest.TestCase):
         for name, s in SCENARIOS.items():
             self.assertTrue(callable(s["run"]) and s["title"] and s["group"], name)
             self.assertFalse(set(s["options"]) - known, name)
+
+    def test_the_picture_fixture_is_a_real_png(self):
+        import struct
+        import zlib
+        from zcab.channelscenarios import PNG
+        self.assertEqual(PNG[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack(">II", PNG[16:24])
+        length = struct.unpack(">I", PNG[33:37])[0]
+        self.assertEqual(PNG[37:41], b"IDAT")
+        self.assertEqual(len(zlib.decompress(PNG[41:41 + length])), height * (1 + 3 * width))
 
     def test_updates_look_like_telegrams(self):
         update = text("hi")

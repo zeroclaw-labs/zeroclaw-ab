@@ -1,0 +1,28 @@
+# Compare the Telegram channel built into ZeroClaw with the telegram channel plugin, against
+# a scripted Bot API and a scripted model. No Telegram account and no model are needed, and
+# it runs on Linux and macOS:
+#   ./zcab.py channel experiments/channel-telegram.toml
+#   ./zcab.py channel --list            # the scenarios
+
+[run]
+name = "telegram-builtin-vs-plugin"
+rounds = 3                    # every scenario runs this many times per arm
+# scenarios = ["text", "markdown", "latency"]   # default: all of them
+# keep_traces = true          # keep each daemon's whole runtime trace in the run folder
+
+[network]
+connect_ms = 0                # delay each new connection to the stand-in Bot API by this much
+request_ms = 0                # and each request; 0 and 0 is loopback speed
+
+[arms.builtin]                # the first arm is the baseline
+binary = "../bin/zeroclaw"
+channel = "builtin"
+# channel_config = { ack_reactions = false }    # extra [channels.telegram.<alias>] keys
+
+[arms.plugin]
+binary = "../bin/zeroclaw"    # needs a build with the WASM plugin runtime
+channel = "plugin"
+plugin_manifest = "../plugins/telegram/manifest.toml"
+plugin_wasm = "../plugins/telegram/telegram.wasm"
+description = "shown in the report"
+# plugin_config = { poll_interval_ms = 500 }    # extra plugin config keys

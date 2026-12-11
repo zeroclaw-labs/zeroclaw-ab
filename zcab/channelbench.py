@@ -49,9 +49,17 @@ DEFAULTS = {
 ARM_KEYS = {"binary", "description", "channel", "plugin_manifest", "plugin_wasm", "plugin_config",
             "channel_config", "extra_toml"}
 ALIAS = "bench"
+DEFAULT_PEERS = ["tess_tester", "1001"]
 START_SECS = 90
 STOP_SECS = 20
 PRECHECK_PREFIX = "Decide whether the assistant should send any visible reply"
+# After a turn the host asks the model to summarise it for memory. That call is the host's own
+# housekeeping: it is answered so the host does not retry it, counted, and left out of the comparison.
+CONSOLIDATION_PREFIX = "You are a memory consolidation engine"
+
+
+def is_housekeeping(record):
+    return record["user"].startswith(PRECHECK_PREFIX) or record["system"].startswith(CONSOLIDATION_PREFIX)
 
 
 class ChannelBenchError(Exception):
@@ -191,14 +199,14 @@ def render_config(schema_version, model_port, channel_ref, options, builtin=None
     lines = [
         "schema_version = %d" % schema_version, "",
         "[providers.models.openai.bench]", 'model = "%s"' % scriptedmodel.MODEL,
-        'uri = "http://127.0.0.1:%d/v1"' % model_port, 'api_key = "not-a-secret"', "",
+        'uri = "http://127.0.0.1:%d/v1"' % model_port, 'api_key = "not-a-secret"', "vision = true", "",
         "[agents.bench]", "enabled = true", 'model_provider = "openai.bench"', 'risk_profile = "bench"',
         'runtime_profile = "bench"', "channels = [%s]" % json.dumps(channel_ref), "",
         "[risk_profiles.bench]"] + ["%s = %s" % (k, toml_value(v)) for k, v in risk.items()] + [
         "", "[runtime_profiles.bench]", "",
         "[observability]", 'log_persistence = "full"', "",
         "[peer_groups.bench]", "channel = %s" % json.dumps(channel_ref),
-        "external_peers = %s" % toml_value(options.get("peers", ["tess_tester", "1001"])), ""]
+        "external_peers = %s" % toml_value(options.get("peers", DEFAULT_PEERS)), ""]
     if options.get("media_pipeline"):
         lines += ["[media_pipeline]", "enabled = true", ""]
     if builtin is not None:
@@ -216,8 +224,15 @@ def channel_settings(kind, options, tg_url):
             out[key] = options[option]
     if kind == "builtin":
         out["enabled"] = True
-    elif options.get("download_media"):
+        return out
+    if options.get("download_media"):
         out["download_media"] = True
+    # Two things the built-in channel gets from the host and a plugin has to be told: who the
+    # agent's peers are (it can only turn away a sender it knows is not one), and, where it
+    # must recognise its own name, what that name is.
+    out["allowed_users"] = options.get("peers", DEFAULT_PEERS)
+    if options.get("mention_only"):
+        out["bot_username"] = faketelegram.BOT["username"]
     return out
 
 
@@ -225,6 +240,10 @@ STAMP = re.compile(r"\[\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?: ?(?:[
 APPROVAL_ID = re.compile(r"\b(approval:)[0-9a-fA-F-]{6,}(:)")
 CONTEXT_CLOCK = re.compile(r"\btime=\S+ date=\S+ weekday=\S+ tz=\S+")
 TURN_CONTEXT = re.compile(r"^\[turn-context\][^\n]*\n*", re.M)
+# The host files a remembered message under the channel's name, which it calls `plugin` for any plugin.
+# A picture the host inlines for the model. What matters is that it is there and what type it is.
+INLINE_IMAGE = re.compile(r"\[IMAGE:data:([a-z]+/[a-z0-9.+-]+);base64,[A-Za-z0-9+/=]+\]?")
+MEMORY_KEY = re.compile(r"\b(?:telegram|plugin)(?=_\S*telegram_-?\d+_\d+)")
 TMP_PATH = re.compile(r"/(?:private/)?(?:tmp|var/folders)/[^\s\]\)\"']*zcab-ch-[^/\s]*/[^\s\]\)\"']*")
 
 
@@ -233,6 +252,8 @@ def normalize_text(text):
     text = STAMP.sub("[time] ", text or "")
     text = CONTEXT_CLOCK.sub("time=<now>", text)
     text = APPROVAL_ID.sub(r"\1ID\2", text)
+    text = MEMORY_KEY.sub("<channel>", text)
+    text = INLINE_IMAGE.sub(lambda m: "[IMAGE:%s inline]" % m.group(1), text)
     text = TMP_PATH.sub(lambda m: "<run>/" + m.group(0).rsplit("/", 1)[-1], text)
     return text.strip()
 
@@ -313,7 +334,7 @@ def model_view(requests):
     """What the model was shown, one entry per call that was not the reply-intent precheck."""
     out = []
     for r in requests:
-        if r["user"].startswith(PRECHECK_PREFIX):
+        if is_housekeeping(r):
             continue
         entry = {"user": normalize_text(split_context(r["user"])[1]), "images": r["images"]}
         if r["last_role"] == "tool":
@@ -416,6 +437,7 @@ class Stage:
         self.problems, self.notes, self.metrics, self.marks = [], {}, {}, []
         self.daemon = None
         self.port = None
+        self.stop_ms = None
         self.cfg = self.work / "cfg"
         self.channel_ref = ("plugin.%s" if self.arm["channel"] == "plugin" else "telegram.%s") % ALIAS
 
@@ -424,6 +446,8 @@ class Stage:
     def _script(self, request, record):
         if record["user"].startswith(PRECHECK_PREFIX):
             return {"content": "REPLY"}
+        if record["system"].startswith(CONSOLIDATION_PREFIX):
+            return {"content": json.dumps({"history_entry": "A scripted benchmark turn.", "memory_update": None})}
         if callable(self.reply):
             return self.reply(request, record)
         if record["last_role"] == "tool":
@@ -505,14 +529,22 @@ class Stage:
                 raise ChannelBenchError("the channel never asked for updates; see %s" % (self.run_dir / "daemon.log"))
             first = next(r["t"] for r in self.tg.calls(polls=True) if r["method"] == "getUpdates")
             self.metrics["startup_ms"] = first - self.spawned_ms
-            # Start-up work (commands, identity) is not part of any turn.
+            # Start-up work (commands, identity) is not part of any turn. It can begin a moment
+            # after the first poll, so give it that moment before waiting for quiet.
+            time.sleep(0.5)
             self.settle(quiet_ms=1000, timeout=15)
+            # A channel that long-polls is only listening once a poll is waiting. Give it the
+            # chance to get there, so a scenario measures a running channel and not its start.
+            # One that polls in short requests never has one waiting, and is not held up long.
+            self.wait(self.tg.poll_waiting, 3)
 
     def stop_daemon(self):
         if self.daemon and self.daemon.poll() is None:
+            asked = time.monotonic()
             self.daemon.send_signal(signal.SIGTERM)
             try:
                 self.daemon.wait(timeout=STOP_SECS)
+                self.stop_ms = round((time.monotonic() - asked) * 1000)
             except subprocess.TimeoutExpired:
                 self.daemon.kill()
                 self.daemon.wait()
@@ -582,6 +614,15 @@ class Stage:
         walk(doc)
         return found[0] if found else "absent"
 
+    def wait_healthy(self, timeout=120):
+        """Milliseconds until /health reports the channel `ok`, or None if it never does."""
+        started = time.monotonic()
+        while time.monotonic() - started < timeout:
+            if self.health() == "ok":
+                return round((time.monotonic() - started) * 1000)
+            time.sleep(1)
+        return None
+
     def trace_lines(self):
         """The daemon's WARN and ERROR records so far, as (severity, message)."""
         path = self.cfg / "data" / "state" / "runtime-trace.jsonl"
@@ -607,12 +648,13 @@ class Stage:
         requests = self.model.seen()
         metrics = dict(self.metrics)
         if self.marks and calls:
-            metrics["seen_ms"] = calls[0]["t"] - first
+            # A scenario that measured one of these itself keeps its own figure.
+            metrics.setdefault("seen_ms", calls[0]["t"] - first)
             sends = [r for r in calls if r["status"] == 200 and (
                 r["method"] in ("sendMessage", "editMessageText") or r["method"] in faketelegram.SEND_MEDIA)]
             if sends:
-                metrics["reply_ms"] = sends[0]["t"] - first
-            metrics["done_ms"] = calls[-1]["t"] + (calls[-1].get("ms") or 0) - first
+                metrics.setdefault("reply_ms", sends[0]["t"] - first)
+            metrics.setdefault("done_ms", calls[-1]["t"] + (calls[-1].get("ms") or 0) - first)
         metrics["requests"] = len(calls)
         metrics["polls"] = len(everything) - len(calls)
         metrics["connections"] = sum(1 for r in everything if r["new_connection"])
@@ -624,9 +666,9 @@ class Stage:
             "calls": summarize_calls(calls),
             "notes": self.notes,
             "sequence": [call_signature(r) for r in calls],
-            "system_prompt": next((r["system"] for r in requests if not r["user"].startswith(PRECHECK_PREFIX)), ""),
+            "system_prompt": next((r["system"] for r in requests if not is_housekeeping(r)), ""),
             "turn_context": next((normalize_text(split_context(r["user"])[0]) for r in requests
-                                  if not r["user"].startswith(PRECHECK_PREFIX)), ""),
+                                  if not is_housekeeping(r)), ""),
             "acknowledged_with": sorted({"%s -> %s" % ("".join(x.get("emoji", "?") for x in r["body"]["reaction"]), r.get("status"))
                                          for r in calls if r["method"] == "setMessageReaction"
                                          and isinstance(r["body"].get("reaction"), list) and r["body"]["reaction"]}),
@@ -676,6 +718,11 @@ def run_one(spec, arm_name, scenario_name, work, run_dir):
         except OSError:
             pass
         shutil.rmtree(work, ignore_errors=True)
+    if stage.stop_ms is not None:
+        result["metrics"]["stop_ms"] = stage.stop_ms
+    for problem in stage.problems:
+        if problem not in result["problems"]:
+            result["problems"].append(problem)
     (Path(run_dir) / "observed.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
     return result
 
@@ -756,6 +803,21 @@ METRICS = (
     ("requests", "Requests besides getUpdates", ""), ("polls", "getUpdates requests", ""),
     ("connections", "Connections opened", ""), ("model_calls", "Model calls", ""),
     ("cpu_ms", "Daemon CPU", "ms"), ("rss_mb", "Daemon memory", "MB"), ("startup_ms", "Start to first getUpdates", "ms"),
+    ("stop_ms", "SIGTERM to exit", "ms"),
+)
+# What single scenarios measure for themselves.
+SCENARIO_METRICS = (
+    ("turn_reply_median_ms", "latency", "Reply, median of twelve turns", "ms"),
+    ("turn_reply_worst_ms", "latency", "Reply, slowest of twelve turns", "ms"),
+    ("both_answered_ms", "slow_model", "Both people answered", "ms"),
+    ("recovery_ms", "outage", "API back to first getUpdates", "ms"),
+    ("health_ok_ms", "outage", "API back to /health ok", "ms"),
+    ("after_failures_reply_ms", "conflict", "Reply to a message sent after the conflict ended", "ms"),
+    ("after_failures_reply_ms", "server_errors", "Reply to a message sent after the errors ended", "ms"),
+    ("failed_polls", "conflict", "getUpdates answered 409", ""),
+    ("refused_requests", "revoked", "Requests Telegram refused in 60 s", ""),
+    ("idle_polls_per_minute", "idle", "getUpdates per idle minute", ""),
+    ("idle_cpu_ms_per_minute", "idle", "Daemon CPU per idle minute", "ms"),
 )
 
 
@@ -882,12 +944,24 @@ def render(meta, rows):
                 cells.append(_fmt(per_scenario[(scenario, name)][key], unit))
         out.append("| `%s` | %s |" % (scenario, " | ".join(cells)))
 
+    extra = []
+    for key, scenario, label, unit in SCENARIO_METRICS:
+        if scenario not in meta["scenarios"]:
+            continue
+        figures = [_median([r["metrics"].get(key) for r in by.get((scenario, n), [])]) for n in names]
+        if any(f is not None for f in figures):
+            extra.append("| %s (`%s`) | %s |" % (label, scenario, " | ".join(_fmt(f, unit) for f in figures)))
+    if extra:
+        out += ["", "### Single scenarios", "", "| | " + " | ".join("`%s`" % n for n in names) + " |",
+                "|---|" + "---|" * len(names)] + extra
+
     for key, title, intro in (
             ("system_prompt", "System prompt",
              "The host builds the system prompt, not the channel. Lines only one arm's prompt has:"),
             ("turn_context", "Context line",
              "The host puts a `[turn-context]` line in front of each message it shows the model. It is left out "
-             "of the comparison above. Where it differs:")):
+             "of the comparison above, as is the channel name in the key the host remembers a message under "
+             "(`telegram_...` or `plugin_...`). Where the line differs:")):
         texts = {name: next((r[key] for r in rows if r["arm"] == name and r.get(key)), "") for name in names}
         if not any(texts[n] != texts[base] for n in others):
             continue
