@@ -390,12 +390,23 @@ Results land in `results/<name>-<timestamp>/` as `summary.md`, `results.json` an
 
 ## Findings
 
-Studies run with zcab, each with its specs, per-run results and reports:
+Studies run with zcab, each with its specs, per-run results and reports. The
+[findings index](findings/) lists every run session, including those not published, and the
+decisions each study informed.
 
+- [Fewer tools, fewer tokens?](findings/2026-12-tool-sets/) (2026-12, before zcab): on
+  gpt-6.2-sol, a shell-only agent without the built-in guide used about 65% fewer input tokens
+  per coding task than the full tool set. On Qwen3.8-27B it needed about twice the calls and
+  saved little.
 - [Does the built-in ZeroClaw guide help a shell-only agent?](findings/2026-12-builtin-guide/)
   (2026-12): on gpt-6.2-sol, Qwen3.8-27B and claude-opus-5-5, leaving the inlined guide out
   cut input tokens by 55% to 84% without lowering pass rates. Qwen passed more ZeroClaw
   configuration tasks without it.
+- [Does the rewritten guide fix what the first test found?](findings/2026-12-guide-rewrite/)
+  (2026-12): on the same build, the rewrite used about half the input tokens of master's guide
+  on ZeroClaw tasks. It also found a ZeroClaw shell-tool bug that sends an agent's own
+  `zeroclaw` commands to another installation. With that bug worked around, the inlined guide
+  halved the tokens agents spent finding the answer.
 - [What does the runtime trace log cost, and what do two fixes change?](findings/2026-12-trace-log/)
   (2026-12): at 100 `/health` requests a second with trace-level logging, ZeroClaw master
   dropped about half of its trace events and wrote about the whole log file to disk per
