@@ -88,7 +88,7 @@ def cmd_selftest(args):
         if row["status"] == "error" or row["rc"] != 0:
             problems.append("%s: agent failed (rc=%s); see agent.log" % (where, row["rc"]))
         if row["calls"] != 2:
-            problems.append("%s: expected 2 model calls (tool call, then answer), ledger has %d" % (where, row["calls"]))
+            problems.append("%s: expected 2 model calls (tool call, then answer), ledger has %s" % (where, row["calls"]))
         if row["gateway"].get("requests", 0) < 2:
             problems.append("%s: expected 2 model requests through the gateway, got %s" % (where, row["gateway"]))
         if row["status"] != "fail" or "answer None" not in row["reason"]:

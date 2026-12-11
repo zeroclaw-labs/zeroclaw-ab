@@ -43,7 +43,7 @@ binaries, and also runs on macOS.
 
 ```sh
 git clone https://github.com/zeroclaw-labs/zeroclaw-ab && cd zeroclaw-ab
-python3 -m unittest discover -s tests            # task checks and statistics, any OS
+python3 -m unittest discover -s tests            # task checks and statistics, Linux or macOS
 ./zcab.py probe                                  # what can a sandboxed process see?
 ./zcab.py selftest --binary /path/to/zeroclaw    # end to end with a scripted stub model
 ```
@@ -51,7 +51,10 @@ python3 -m unittest discover -s tests            # task checks and statistics, a
 `selftest` runs one task on two arms against a stub model that makes one `shell` call
 and then answers. It checks the sandbox, gateway, generated config, usage ledger, the
 checker and the report, and needs no real model. It was last run with ZeroClaw master
-`f6cb3d1762` (December 2026) plus the `builtin_skills` change.
+`64888dc55d` (December 2026).
+
+[`demo/run.py`](demo/) runs these three and a live comparison of your own binaries in a
+few minutes, and [its README](demo/README.md) explains the output line by line.
 
 Then copy an example, point it at your binaries and model, and run it. `bin/` and
 `experiments/` are ignored by git, and the examples' `../bin/` paths resolve from
@@ -350,7 +353,10 @@ binary = "bin/zeroclaw-master"
 binary = "bin/zeroclaw-pr"
 ```
 
-It takes two kinds of measurement, rotating which arm goes first:
+It takes two kinds of measurement. The arm that goes first moves on by one from round to
+round and from one measurement to the next, so with as many rounds as arms, each arm goes
+first once in every measurement. With a number of rounds that is not a multiple of the
+number of arms, some arms go first once more than others:
 
 - **Start-up.** A synthetic log of current-format rows, about 700 bytes each, is written
   to a fresh config directory, and `zeroclaw providers` is timed. The report gives the
@@ -366,7 +372,10 @@ It takes two kinds of measurement, rotating which arm goes first:
     warnings on stderr. ZeroClaw drops a trace event when its writer queue is full. The
     daemon runs with `-v`, without which it does not print the warning.
   - **Times the file was replaced**: a rolling trim writes a new file and renames it into
-    place. A daemon that replaces the file faster than `poll_ms` is undercounted.
+    place. The benchmark counts the readings in which the file's inode number or its first
+    row had changed since the reading before, so a daemon that replaces the file faster
+    than `poll_ms` is undercounted, and a build that trimmed the file in place would be
+    counted as well.
   - **Most rows in the file** and **fewest rows once full**, against the cap.
   - **Temp files left after stopping**: `runtime-trace.tmp.*` files next to the log once
     the daemon has been sent SIGTERM.
@@ -444,9 +453,9 @@ local model's one failure used up its 40 steps retrying a refused heredoc.
 
 - Agent runs are Linux only, and one run at a time. Not tested on distributions beyond
   Ubuntu 24.04 under WSL2.
-- The trace-log benchmark has been run on macOS (arm64) only so far. Its load is one
-  endpoint at trace level, which is far more log traffic per request than a default
-  install produces, and its file counts come from polling.
+- The trace-log benchmark has been run on macOS (arm64) and on Ubuntu 24.04 under WSL2
+  (x86_64, ext4). Its load is one endpoint at trace level, which is far more log traffic
+  per request than a default install produces, and its file counts come from polling.
 - Six small Python-centred tasks. They show cost and behaviour differences well, but
   they are not a capability benchmark, and public tasks can leak into training data.
 - Token counts are whatever the provider reports to ZeroClaw.
