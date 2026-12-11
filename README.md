@@ -43,7 +43,7 @@ binaries, and also runs on macOS.
 
 ```sh
 git clone https://github.com/zeroclaw-labs/zeroclaw-ab && cd zeroclaw-ab
-python3 -m unittest discover -s tests            # task checks and statistics, any OS
+python3 -m unittest discover -s tests            # task checks and statistics, Linux or macOS
 ./zcab.py probe                                  # what can a sandboxed process see?
 ./zcab.py selftest --binary /path/to/zeroclaw    # end to end with a scripted stub model
 ```
@@ -51,7 +51,10 @@ python3 -m unittest discover -s tests            # task checks and statistics, a
 `selftest` runs one task on two arms against a stub model that makes one `shell` call
 and then answers. It checks the sandbox, gateway, generated config, usage ledger, the
 checker and the report, and needs no real model. It was last run with ZeroClaw master
-`f6cb3d1762` (December 2026) plus the `builtin_skills` change.
+`64888dc55d` (December 2026).
+
+[`demo/run.py`](demo/) runs these three and a live comparison of your own binaries in a
+few minutes, and [its README](demo/README.md) explains the output line by line.
 
 Then copy an example, point it at your binaries and model, and run it. `bin/` and
 `experiments/` are ignored by git, and the examples' `../bin/` paths resolve from
