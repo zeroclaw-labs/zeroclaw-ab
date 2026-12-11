@@ -401,7 +401,9 @@ def _idle(stage):
     cpu_before = process_usage(stage.daemon.pid)[0]
     stage.pause(60)
     cpu_after = process_usage(stage.daemon.pid)[0]
-    stage.metrics["idle_polls_per_minute"] = len(stage.tg.calls(stage.marks[0], polls=True))
+    stage.metrics["idle_polls_per_minute"] = len([r for r in stage.tg.calls(stage.marks[0], polls=True)
+                                                   if r["method"] == "getUpdates"])
+    stage.metrics["idle_requests_per_minute"] = len(stage.tg.calls(stage.marks[0], polls=True))
     if cpu_before is not None and cpu_after is not None:
         stage.metrics["idle_cpu_ms_per_minute"] = cpu_after - cpu_before
     stage.notes["health"] = stage.health()
@@ -449,7 +451,9 @@ def _after_failed_polls(stage, times, status, description, words, timeout):
     stage.marks.append(stage.tg.now_ms())
     stage.tg.plan("getUpdates", times, status, description)
     stage.wait(lambda: stage.tg.planned_left("getUpdates") == 0, timeout, "the channel to take the failed polls")
-    stage.metrics["failed_polls"] = len([r for r in stage.tg.calls(stage.marks[0], polls=True)
+    # Counted over the whole run: the poll that takes the first failure may have been waiting
+    # since before this scenario began.
+    stage.metrics["failed_polls"] = len([r for r in stage.tg.calls(polls=True)
                                          if r["method"] == "getUpdates" and r.get("status") == status])
     before = len(stage.bot_messages(TESS["id"]))
     mark = stage.tg.push(text(words))

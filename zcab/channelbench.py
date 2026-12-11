@@ -817,6 +817,7 @@ SCENARIO_METRICS = (
     ("failed_polls", "conflict", "getUpdates answered 409", ""),
     ("refused_requests", "revoked", "Requests Telegram refused in 60 s", ""),
     ("idle_polls_per_minute", "idle", "getUpdates per idle minute", ""),
+    ("idle_requests_per_minute", "idle", "All requests per idle minute", ""),
     ("idle_cpu_ms_per_minute", "idle", "Daemon CPU per idle minute", "ms"),
 )
 
