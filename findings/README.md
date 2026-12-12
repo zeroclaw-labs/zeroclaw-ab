@@ -11,6 +11,7 @@ are UTC.
 | [2026-12-builtin-guide](2026-12-builtin-guide/) | 2026-12-09 | Does the built-in `zeroclaw-docs` guide help shell-only agents? |
 | [2026-12-guide-rewrite](2026-12-guide-rewrite/) | 2026-12-10 and 11 | Does a rewritten guide fix what the first test found, and does the guide help once a shell-tool bug is worked around? |
 | [2026-12-trace-log](2026-12-trace-log/) | 2026-12-10 | What does the runtime trace log cost? No model involved. |
+| [2026-12-telegram-channel](2026-12-telegram-channel/) | 2026-12-12 | Does the telegram plugin behave like the built-in Telegram channel, and what does it cost? No model involved. |
 
 ## Decisions
 
@@ -22,6 +23,8 @@ are UTC.
 | 2026-12-09 | Report Qwen3.8-27B as the local model and stop the Saluki session. | Qwen already covered the local-model case. No Saluki results were reported. | [2026-12-builtin-guide](2026-12-builtin-guide/) |
 | 2026-12-10 | Rewrite the guide: read this installation's values before the schema, and say where an agent's settings live. | [Guide rewrite](2026-12-guide-rewrite/) control: on the same build, the new text used 55% fewer input tokens on gpt-6.2-sol and 53% fewer on Qwen, on the ZeroClaw tasks. | [PR #13260], open |
 | 2026-12-11 | Report the shell-tool bug that sends an agent's own `zeroclaw` commands to `~/.zeroclaw`. | [Guide rewrite](2026-12-guide-rewrite/): runs that reached their own config passed 169 of 184, and runs that never did passed 21 of 44. With the bug worked around, Qwen passed all 36 runs. | [#13259], open |
+| 2026-12-11 | Rework how the telegram plugin receives: one long poll left open between calls, and nothing waited for inside a call. | [Telegram channel](2026-12-telegram-channel/), earlier sessions that are not published: the first plugin build answered a text in 664 ms against the built-in channel's 110 ms, and matched it in 24 of 38 conversations. | [zeroclaw-plugins PR #195], open |
+| 2026-12-12 | Propose that the host poll a channel plugin when one of its HTTP requests is answered. | [Telegram channel](2026-12-telegram-channel/): on master the first request a message causes came 199 ms after it, against 1 ms for the built-in channel. With the change it came after 2 ms, and a text was answered in 106 ms against 103 ms. | [#13284], open |
 
 ### Open questions
 
@@ -31,6 +34,11 @@ are UTC.
 - Shell-only agents can't write files with `>` or `tee` under the default command policy
   ([#13154]). On the answer-file tasks, that decides more pass rates than the guide does.
 - claude-opus-5-5 hasn't been run since the guide rewrite.
+- The channel benchmark has only run on loopback. The telegram plugin opens a connection for
+  every request, 296 against the built-in channel's 134 in one session, and nothing here says
+  what that costs over a real link ([Telegram channel](2026-12-telegram-channel/)).
+- Does a model answer differently when a received file is described the way the plugin
+  describes it? The scripted model can't say.
 
 ## Every run session
 
@@ -58,8 +66,22 @@ and aren't in this repository.
 | 2026-12-10 21:31 | `guidectl-qwen-20261210T213139Z` | Qwen3.8-27B | `old_text`, `new_text` | 4 × 3 | 24 | [Guide rewrite](2026-12-guide-rewrite/), control |
 | 2026-12-11 00:58 | `guidefix-sol-20261211T005846Z` | gpt-6.2-sol | `inline`, `none`, `on_demand` | 4 × 3 | 36 | [Guide rewrite](2026-12-guide-rewrite/), shell-tool bug worked around |
 | 2026-12-11 00:58 | `guidefix-qwen-20261211T005846Z` | Qwen3.8-27B | `inline`, `none`, `on_demand` | 4 × 3 | 36 | [Guide rewrite](2026-12-guide-rewrite/), shell-tool bug worked around |
+| 2026-12-10 19:35 | `telegram-builtin-vs-plugin-20261210T193514Z` | scripted, no model | `builtin`, `plugin` | 1 × 1 | 2 | Not published: smoke test |
+| 2026-12-10 19:36 | `telegram-builtin-vs-plugin-20261210T193647Z` | scripted, no model | `builtin`, `plugin` | 38 × 1 | 76 | Not published: the first plugin build, and the benchmark was corrected afterwards |
+| 2026-12-11 02:56 | `telegram-master-20261211T025655Z` | scripted, no model | `builtin`, `plugin` | 38 × 1 | 76 | Not published: the first plugin build |
+| 2026-12-11 03:25 | `telegram-3arm-20261211T032541Z` | scripted, no model | `builtin`, `plugin_before`, `plugin_longpoll` | 38 × 1 | 114 | Not published: two plugin builds compared while the long poll was written |
+| 2026-12-11 04:09 | `telegram-r4-20261211T040932Z` | scripted, no model | `builtin`, `plugin`, `plugin_wake` | 38 × 1 | stopped | Not published: stopped during the first round |
+| 2026-12-11 04:11 | `trace-probe-20261211T041118Z` | scripted, no model | `builtin`, `plugin`, `plugin_wake` | 1 × 1 | 3 | Not published: a probe of one scenario |
+| 2026-12-11 04:16 | `telegram-r5-20261211T041659Z` | scripted, no model | `builtin`, `plugin`, `plugin_wake` | 38 × 1 | 114 | Not published: an earlier plugin build and the first version of the listener change |
+| 2026-12-11 04:48 | `telegram-r6-20261211T044822Z` | scripted, no model | `builtin`, `plugin`, `plugin_wake` | 38 × 1 | 114 | Not published: an earlier plugin build that waited inside a call, and an earlier listener change |
+| 2026-12-11 23:27 | `mac-smoke-20261211T232728Z` | scripted, no model | `builtin`, `plugin` | 3 × 1 | 6 | Not published: a check that the benchmark runs on macOS, with the v0.9.0 release binary |
+| 2026-12-11 23:55 | `telegram-r7-smoke-20261211T235545Z` | scripted, no model | `builtin`, `plugin`, `plugin_early_poll` | 3 × 1 | 9 | Not published: smoke test |
+| 2026-12-12 00:13 | `telegram-r7-smoke2-20261212T001342Z` | scripted, no model | `builtin`, `plugin`, `plugin_early_poll` | 5 × 1 | 15 | Not published: smoke test |
+| 2026-12-12 00:18 | `telegram-r7pre-20261212T001829Z` | scripted, no model | `builtin`, `plugin`, `plugin_early_poll` | 38 × 1 | 114 | Not published: one round on the plugin build before the last |
+| 2026-12-12 00:47 | `telegram-20261212T004732Z` | scripted, no model | `builtin`, `plugin`, `plugin_early_poll` | 38 × 3 | 342 | [Telegram channel](2026-12-telegram-channel/) |
 
-The "4 × 3" sessions ran only the ZeroClaw tasks, t6 to t9.
+The "4 × 3" sessions ran only the ZeroClaw tasks, t6 to t9. The sessions with a scripted model
+are channel benchmark sessions, and their "tasks" are scenarios.
 
 ## Fixed tokens per call
 
@@ -98,3 +120,5 @@ the others; since then it's no built-in skills. The [PR #13260] column was measu
 [#13192]: https://github.com/zeroclaw-labs/zeroclaw/issues/13192
 [#13197]: https://github.com/zeroclaw-labs/zeroclaw/issues/13197
 [#13259]: https://github.com/zeroclaw-labs/zeroclaw/issues/13259
+[#13284]: https://github.com/zeroclaw-labs/zeroclaw/issues/13284
+[zeroclaw-plugins PR #195]: https://github.com/zeroclaw-labs/zeroclaw-plugins/pull/195
