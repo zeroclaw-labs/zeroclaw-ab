@@ -447,7 +447,8 @@ indicator was repeated, and the name the host gives the channel in its own conte
 memory keys. The last is reported in its own section, with any difference in the system
 prompt, because the host writes both.
 
-**Cost.** Per scenario: time from the update being queued to the first sign of life, to the
+**Cost.** Per scenario: time from the update being queued to the first sign of life (the first
+request the channel makes because of it, when that request reaches the stand-in), to the
 reply and to the end of the turn, requests, `getUpdates` requests, connections opened, model
 calls, the daemon's CPU time and memory, time from starting the daemon to its first
 `getUpdates`, and time from SIGTERM to exit. Some scenarios add their own figure, such as the
