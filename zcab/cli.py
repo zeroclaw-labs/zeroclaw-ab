@@ -1,4 +1,4 @@
-"""Command line: zcab run | report | tasks | probe | selftest | tracelog."""
+"""Command line: zcab run | report | tasks | probe | selftest | tracelog | channel."""
 import argparse
 import shutil
 import sys
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import json
 
-from . import config, report, run, stub_model, tracelog
+from . import channelbench, config, report, run, stub_model, tracelog
 
 
 def cmd_run(args):
@@ -24,13 +24,36 @@ def cmd_report(args):
         kind = json.loads((session / "session.json").read_text()).get("kind")
     except (OSError, ValueError) as e:
         raise run.RunError("%s: %s" % (session / "session.json", e))
-    print(tracelog.write_report(session) if kind == "tracelog" else report.write(session))
+    if kind == "tracelog":
+        print(tracelog.write_report(session))
+    elif kind == "channel":
+        print(channelbench.write_report(session))
+    else:
+        print(report.write(session))
 
 
 def cmd_tracelog(args):
     spec = tracelog.load_spec(args.spec)
     session, text = tracelog.run(spec, args.out, rounds=args.rounds,
                                  progress=lambda line: print(line, file=sys.stderr))
+    print(text)
+    print("results: %s" % session, file=sys.stderr)
+
+
+def cmd_channel(args):
+    if args.list:
+        group = None
+        for name, s in channelbench.SCENARIOS.items():
+            if s["group"] != group:
+                group = s["group"]
+                print("%s%s" % ("" if name == next(iter(channelbench.SCENARIOS)) else "\n", group))
+            print("  %-22s %s" % (name, s["title"]))
+        return
+    if not args.spec:
+        raise channelbench.ChannelBenchError("a spec file is needed (or --list)")
+    spec = channelbench.load_spec(args.spec)
+    session, text = channelbench.run(spec, args.out, rounds=args.rounds, scenarios=args.scenarios,
+                                     progress=lambda line: print(line, file=sys.stderr))
     print(text)
     print("results: %s" % session, file=sys.stderr)
 
@@ -136,6 +159,13 @@ def main(argv=None):
     s.add_argument("--out", default="results", help="directory for session folders (default: results)")
     s.add_argument("--rounds", type=int, help="override [run] rounds")
     s.set_defaults(fn=cmd_tracelog)
+    s = sub.add_parser("channel", help="compare a built-in channel with a plugin against a scripted Bot API (no model)")
+    s.add_argument("spec", nargs="?")
+    s.add_argument("--out", default="results", help="directory for session folders (default: results)")
+    s.add_argument("--rounds", type=int, help="override [run] rounds")
+    s.add_argument("--scenarios", type=lambda v: v.split(","), help="comma-separated scenario subset")
+    s.add_argument("--list", action="store_true", help="list the scenarios and exit")
+    s.set_defaults(fn=cmd_channel)
     s = sub.add_parser("selftest", help="end-to-end check with a scripted stub model")
     s.add_argument("--binary", required=True, help="path to a zeroclaw binary")
     s.add_argument("--out", help="keep the session here")
@@ -145,6 +175,6 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         args.fn(args)
-    except (config.SpecError, run.RunError, tracelog.TraceLogError) as e:
+    except (config.SpecError, run.RunError, tracelog.TraceLogError, channelbench.ChannelBenchError) as e:
         print("zcab: %s" % e, file=sys.stderr)
         sys.exit(2)

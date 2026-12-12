@@ -1,0 +1,27 @@
+# The Telegram channel built into ZeroClaw against the telegram plugin, and the same plugin on
+# a host with the listener change. Every scenario, three rounds, loopback speed.
+# Build the two hosts and the plugin (see ../README.md) and put them in bin/ at the repo root.
+# The run used absolute paths for these files; nothing else differs.
+
+[run]
+name = "telegram"
+rounds = 3
+
+[arms.builtin]
+binary = "../../../bin/zeroclaw-m096"
+channel = "builtin"
+description = "the Telegram channel built into ZeroClaw master 096ad0d384"
+
+[arms.plugin]
+binary = "../../../bin/zeroclaw-m096"
+channel = "plugin"
+plugin_manifest = "../../../bin/telegram/manifest.toml"
+plugin_wasm = "../../../bin/telegram/telegram.wasm"
+description = "the telegram plugin (zeroclaw-plugins 0c556fe) on the same binary"
+
+[arms.plugin_early_poll]
+binary = "../../../bin/zeroclaw-pr"
+channel = "plugin"
+plugin_manifest = "../../../bin/telegram/manifest.toml"
+plugin_wasm = "../../../bin/telegram/telegram.wasm"
+description = "the same plugin on ZeroClaw with the listener change: it polls a plugin when one of its requests is answered"
