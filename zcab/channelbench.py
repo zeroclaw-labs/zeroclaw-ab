@@ -245,6 +245,8 @@ TURN_CONTEXT = re.compile(r"^\[turn-context\][^\n]*\n*", re.M)
 INLINE_IMAGE = re.compile(r"\[IMAGE:data:([a-z]+/[a-z0-9.+-]+);base64,[A-Za-z0-9+/=]+\]?")
 MEMORY_KEY = re.compile(r"\b(?:telegram|plugin)(?=_\S*telegram_-?\d+_\d+)")
 TMP_PATH = re.compile(r"/(?:private/)?(?:tmp|var/folders)/[^\s\]\)\"']*zcab-ch-[^/\s]*/[^\s\]\)\"']*")
+# The host names the machine in the system prompt it builds.
+HOST_LINE = re.compile(r"^(Host: )[^|\n]+?( \|)", re.M)
 
 
 def normalize_text(text):
@@ -256,6 +258,12 @@ def normalize_text(text):
     text = INLINE_IMAGE.sub(lambda m: "[IMAGE:%s inline]" % m.group(1), text)
     text = TMP_PATH.sub(lambda m: "<run>/" + m.group(0).rsplit("/", 1)[-1], text)
     return text.strip()
+
+
+def normalize_prompt(text):
+    """The system prompt as it is recorded: without the machine's name and the run's temporary paths."""
+    text = TMP_PATH.sub(lambda m: "<run>/" + m.group(0).rsplit("/", 1)[-1], text or "")
+    return HOST_LINE.sub(r"\1<host>\2", text)
 
 
 def split_context(text):
@@ -666,7 +674,7 @@ class Stage:
             "calls": summarize_calls(calls),
             "notes": self.notes,
             "sequence": [call_signature(r) for r in calls],
-            "system_prompt": next((r["system"] for r in requests if not is_housekeeping(r)), ""),
+            "system_prompt": normalize_prompt(next((r["system"] for r in requests if not is_housekeeping(r)), "")),
             "turn_context": next((normalize_text(split_context(r["user"])[0]) for r in requests
                                   if not is_housekeeping(r)), ""),
             "acknowledged_with": sorted({"%s -> %s" % ("".join(x.get("emoji", "?") for x in r["body"]["reaction"]), r.get("status"))

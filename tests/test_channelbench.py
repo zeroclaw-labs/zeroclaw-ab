@@ -103,6 +103,14 @@ class Comparison(unittest.TestCase):
         self.assertEqual(channelbench.normalize_text("see /tmp/zcab-ch-ab12/w/cfg/workspace/telegram_files/a.png now"),
                          "see <run>/a.png now")
 
+    def test_the_recorded_system_prompt_names_no_machine_and_no_temporary_path(self):
+        prompt = ("## Workspace\n\nWorking directory: `/tmp/zcab-ch-ab12/w/cfg/agents/bench/workspace`\n\n"
+                  "## Runtime\n\nHost: build-07.example | OS: linux | Shell: bash | Model: zcab-scripted\n\nHost: is a word here.")
+        self.assertEqual(channelbench.normalize_prompt(prompt),
+                         "## Workspace\n\nWorking directory: `<run>/workspace`\n\n"
+                         "## Runtime\n\nHost: <host> | OS: linux | Shell: bash | Model: zcab-scripted\n\nHost: is a word here.")
+        self.assertEqual(channelbench.normalize_prompt(None), "")
+
     def test_the_hosts_context_line_is_split_from_the_message(self):
         shown = ("[turn-context] time=14:35:15 date=2026-12-10 weekday=Thursday tz=-05:00 channel=plugin sender=tess. More.\n\n\n\n"
                  "[2026-12-10 14:35:15 -05:00] hello there")

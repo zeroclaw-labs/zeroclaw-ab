@@ -464,6 +464,9 @@ There is no sandbox in this mode. Each binary runs directly, with a config direc
 loopback only. Use it on builds you trust. Results land in `results/<name>-<timestamp>/` as
 `summary.md`, `results.json`, `session.json` and one folder per run with the requests each
 stand-in received, the generated config, the daemon's output and its warnings.
+`results.json` records the system prompt without the machine's name and the run's temporary
+directory. A run's problems are recorded as they were raised, so read a results file for
+local paths before publishing it.
 
 To add a scenario, add a function to `zcab/channelscenarios.py`. It gets a `Stage`: queue
 updates with `stage.push`, set `stage.reply` to choose what the model says, wait with
