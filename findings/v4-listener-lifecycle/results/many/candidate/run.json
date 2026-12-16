@@ -1,0 +1,77 @@
+{
+  "batches": 3,
+  "binary_bytes": 28735408,
+  "binary_sha256": "7534f751880d6eac909e1a03328b907a9cd3c14e78645d46319d482ff33efdb0",
+  "cases": [
+    [
+      1,
+      15,
+      false
+    ],
+    [
+      1,
+      15,
+      true
+    ],
+    [
+      1,
+      63,
+      false
+    ],
+    [
+      1,
+      63,
+      true
+    ],
+    [
+      64,
+      15,
+      false
+    ],
+    [
+      64,
+      15,
+      true
+    ],
+    [
+      64,
+      63,
+      false
+    ],
+    [
+      64,
+      63,
+      true
+    ]
+  ],
+  "control": false,
+  "cpu": "Apple M2 Pro",
+  "cpu_unit_ns": 41.666666666666664,
+  "cycles": 2,
+  "delivery": true,
+  "end": "2026-12-16T05:44:07+00:00",
+  "idle_seconds": 2.0,
+  "load_end": [
+    3.185546875,
+    2.9130859375,
+    3.75927734375
+  ],
+  "load_start": [
+    2.10595703125,
+    2.798828125,
+    3.8251953125
+  ],
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "rounds": 1,
+  "seed": 13258,
+  "settle_seconds": 0.25,
+  "sources": {
+    "compare.py": "82da6f9a44e46f86ae740a3311ae67c58dea1f885d42e407aa5154a5519078f5",
+    "daemon_resources.py": "5ff9f97d9acbfc93d291a9b1f809e7685b73e366a448b14235125de4016e587b",
+    "darwin_resources.c": "3cc3765e53cb0c9037582ba44d8546084df8bd5733b54af4a6bdca84e585e1c0",
+    "probe.py": "f2c13c71d972c23412b6dad61bff6bb19db61d267d08e3f97e3a385770770399"
+  },
+  "start": "2026-12-16T05:42:39+00:00",
+  "writer": "rpc"
+}
