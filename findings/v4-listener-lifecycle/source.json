@@ -114,5 +114,9 @@
         "head": "bb75b28310396747fa3a7e7e1d8d1a41d95e83b9"
       }
     ]
+  },
+  "teardown_experiment": {
+    "tree": "6c6054a024e291e1490f882746fb96f1a305f8af",
+    "patch_sha256": "859472cac81e1e0266b085d90f37815034aa1f833e298fbb9409ff2741fa49db"
   }
 }

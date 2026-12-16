@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Recreate both measured trees from existing local Git objects using a private index."""
+"""Recreate measured trees from existing local Git objects using a private index."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,18 @@ def recreate(repo):
             if tree != stage["tree"]:
                 raise SystemExit(f"unexpected {name} tree {tree} (expected {stage['tree']})")
             print(name,tree)
+
+        # This is a rejected benchmark variant. Only stage it in the disposable
+        # index on top of the exact listener tree. Never change the checkout.
+        experiment = spec["teardown_experiment"]
+        patch = Path(__file__).with_name("teardown-experiment.patch").read_bytes()
+        if hashlib.sha256(patch).hexdigest() != experiment["patch_sha256"]:
+            raise SystemExit("unexpected teardown experiment patch")
+        git("apply","--cached",data=patch)
+        tree = git("write-tree").decode("ascii").strip()
+        if tree != experiment["tree"]:
+            raise SystemExit(f"unexpected teardown experiment tree {tree}")
+        print("teardown_experiment",tree)
 
 
 if __name__=="__main__":

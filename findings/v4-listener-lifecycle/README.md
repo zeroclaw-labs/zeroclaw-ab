@@ -4,6 +4,8 @@ The [V4 listener drafts](https://github.com/zeroclaw-labs/zeroclaw/issues/13258)
 
 [Interactive comparison](results/comparison.html) · [RPC timing](results/rpc/summary.md) · [CLI](results/cli/summary.md) · [Batch](results/batch/summary.md) · [64 bots](results/many/summary.md) · [20 cycles](results/soak/summary.md)
 
+![Median RPC timings and the last-listener resource study](results/overview.svg)
+
 | Main RPC study | Median | p95 |
 | --- | ---: | ---: |
 | First bot from an empty installation | 419.76 ms | 615.03 ms |
@@ -17,6 +19,22 @@ The candidate at [#13435](https://github.com/zeroclaw-labs/zeroclaw/pull/13435) 
 
 [Recovery](results/recovery.txt) covers an incorrect bot identity and failed first poll. The [approval probe](results/approval.txt) toggles the first and last listener while an agent is streaming and another is waiting for a tool. Both the same-endpoint and separate-endpoint model switches completed. The Telegram measurements do not predict Slack network times.
 
+## Decision on the last listener
+
+Keep the dispatcher in [#13435](https://github.com/zeroclaw-labs/zeroclaw/pull/13435). The [second study](results/empty/summary.md) compared retaining it with a full teardown in 36 more matched pairs. Both builds completed 144 edits per arm across 972 held RPC turns each. The table shows medians for the retained draft and the teardown experiment in that order. Resource changes use the same held streams before activation and after two complete cycles from zero. The restart rows include both initial states.
+
+| Agents | Restart to live poll, ms | Extra open descriptors | Extra physical footprint, MiB | CPU for four edits, ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 168 → 178 | 6 → 3 | 3.20 → 3.48 | 378 → 386 |
+| 16 | 178 → 215 | 66 → 33 | 12.27 → 15.86 | 431 → 491 |
+| 64 | 185 → 352 | 257 → 126 | 66.17 → 69.22 | 654 → 888 |
+
+Teardown freed some descriptors. It cost more CPU, delayed the next activation and showed no physical footprint savings at the sampled interval. This is a short-run observation. With only three processes per initially empty group it does not predict long-term memory use.
+
+Code review also found that rebuilding the channel runtime would replace volatile histories, model selections and policy counters. A saved but unready first bot could block a different bot on the next start. The experiment checks recovery **after** a corrective disable. The next resource optimization should isolate disposable handles, retain agent state and test independent recovery. These are review findings separate from the RPC continuity measurements.
+
+The [extra 10-cycle run](results/empty-soak/summary.md), [recovery](results/empty/recovery.txt) and [held approval](results/empty/approval.txt) are for the rejected variant only. Download the directory and open [comparison.html](results/comparison.html) locally for the interactive view. Run `python3 -B findings/v4-listener-lifecycle/viewer.py` to regenerate both views.
+
 The raw process record also measures daemon shutdown after releasing mock resources.
 The harness marks a forced kill separately. An intentional exit happens after all
 continuity assertions. The public-network behavior of Telegram and Slack is outside
@@ -26,8 +44,9 @@ Can an operator enable or disable one preconfigured Telegram alias while another
 
 ## Run matched binaries
 
-The two inputs are the original V4 draft set and that same source with the listener
-layers and the supervised CLI change. Neither is a release tag. Use the revisions in
+The main inputs are the original V4 draft set and that same source with the listener
+layers and the supervised CLI change. The third tree is a rejected teardown experiment
+for isolated synthetic tests only. None is a release tag. Use the revisions in
 [source.json](source.json). The script requires a trusted local ZeroClaw clone with
 the pinned commits. It writes Git objects through a disposable index and leaves
 your working files alone.
@@ -64,6 +83,26 @@ python3 -B "$P/probe.py" "$CANDIDATE" "$OUT/soak" --agents 16 --siblings 1 \
 python3 -B "$P/recovery.py" "$CANDIDATE"
 python3 -B "$P/approval.py" "$CANDIDATE" "$ZEROCLAW_CANDIDATE_SOURCE"
 ```
+
+The second comparison uses the listener candidate as its control. Set `TEARDOWN`
+to a release build of the experimental tree. Keep the experiment isolated from
+real agents. The patch is included solely to reproduce the costs of destroying
+the channel dispatcher. The cleanup did not go into a ZeroClaw implementation PR.
+
+```sh
+python3 -B "$P/compare.py" "$CANDIDATE" "$TEARDOWN" "$OUT/empty" \
+  --agents 1 16 64 --siblings 0 1 --rounds 3 --cycles 2 --batches 2 --idle 1 --writer rpc
+python3 -B "$P/idle_report.py" "$OUT/empty"
+python3 -B "$P/probe.py" "$TEARDOWN" "$OUT/empty-soak" --agents 16 --siblings 0 \
+  --initial off --cycles 10 --batches 1 --idle 1 --settle .25 --rounds 1 --delivery
+python3 -B "$P/recovery.py" "$TEARDOWN"
+python3 -B "$P/approval.py" "$TEARDOWN" "$ZEROCLAW_TEARDOWN_SOURCE"
+```
+
+The [Slack smoke test](results/slack.txt) ran separately with the Rust test profile
+at the pinned listener head. Median first inbound delivery was 3.13 seconds including
+the adapter's polling interval. It checks three local receive and stop cycles.
+It does not measure an external Slack workspace or the release daemon.
 
 The recovery check deliberately holds an unready first listener through its
 30-second timeout. It verifies wrong identity refusal, corrective disable,

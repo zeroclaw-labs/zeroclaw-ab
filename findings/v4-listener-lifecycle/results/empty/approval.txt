@@ -1,0 +1,14 @@
+Daemon SHA-256 59f4382a043a8c8876158337823182f2a9181df94a172f4332ca852a0ee30704
+Fixture SHA-256 3c67e76cfa8984427ba981308ee52dd526a950dfa3fe991613913adbd48e36a6
+PASS held approval survived first enable and last disable
+{
+  "path": "agents.research.model_provider",
+  "value": "custom.new"
+}
+PASS pid=15177, distinct endpoints, saved in 0.062s, applied after the turn, calls ['old', 'support', 'support', 'support', 'new']
+PASS held approval survived first enable and last disable
+{
+  "path": "agents.research.model_provider",
+  "value": "custom.new"
+}
+PASS pid=15247, shared endpoints, saved in 0.055s, applied after the turn, calls ['old', 'support', 'support', 'support', 'new']

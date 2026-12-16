@@ -23,6 +23,7 @@ are UTC.
 | 2026-12-09 | Report Qwen3.8-27B as the local model and stop the Saluki session. | Qwen already covered the local-model case. No Saluki results were reported. | [2026-12-builtin-guide](2026-12-builtin-guide/) |
 | 2026-12-10 | Rewrite the guide: read this installation's values before the schema, and say where an agent's settings live. | [Guide rewrite](2026-12-guide-rewrite/) control: on the same build, the new text used 55% fewer input tokens on gpt-6.2-sol and 53% fewer on Qwen, on the ZeroClaw tasks. | [PR #13260], open |
 | 2026-12-11 | Report the shell-tool bug that sends an agent's own `zeroclaw` commands to `~/.zeroclaw`. | [Guide rewrite](2026-12-guide-rewrite/): runs that reached their own config passed 169 of 184, and runs that never did passed 21 of 44. With the bug worked around, Qwen passed all 36 runs. | [#13259], open |
+| 2026-12-16 | Propose retaining channel state after the last listener stops. | [64-agent medians](v4-listener-lifecycle/results/empty/summary.md) show 185 ms to the next poll with state retained and 352 ms with teardown. Teardown reduced descriptors without lowering measured footprint. | [ZeroClaw #13435](https://github.com/zeroclaw-labs/zeroclaw/pull/13435), draft |
 
 ### Open questions
 
@@ -74,6 +75,9 @@ Local fixtures only. The JSONL files are the event traces. No external model or 
 | Wider listener set | 16 | [16 or 64 bots when enabled](v4-listener-lifecycle/results/many/summary.md) |
 | Repeated activation | 2 | [20 full cycles each](v4-listener-lifecycle/results/soak/summary.md) |
 | Recovery and held approvals | 3 | [Failure recovery](v4-listener-lifecycle/results/recovery.txt) and [approval with model changes](v4-listener-lifecycle/results/approval.txt) |
+| Retain or rebuild after the last stop | 72 | [Matched cost of the two strategies](v4-listener-lifecycle/results/empty/summary.md) |
+| Teardown experiment | 4 | [10 cycles from empty](v4-listener-lifecycle/results/empty-soak/summary.md), [recovery](v4-listener-lifecycle/results/empty/recovery.txt) and [approval](v4-listener-lifecycle/results/empty/approval.txt) |
+| Slack polling adapter | 1 test process | [Three loopback cycles in the Rust test profile](v4-listener-lifecycle/results/slack.txt) |
 
 ## Fixed tokens per call
 

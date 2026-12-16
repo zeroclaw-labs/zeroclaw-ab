@@ -1,0 +1,4 @@
+Daemon SHA-256 59f4382a043a8c8876158337823182f2a9181df94a172f4332ca852a0ee30704
+PASS wrong identity refused before disk and publication
+PASS first activation timed out, rejected, then disabled
+PASS recovered delivery, idempotent single and batch writes, one original turn
