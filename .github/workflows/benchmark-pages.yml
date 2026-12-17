@@ -1,0 +1,51 @@
+name: Benchmark dashboard
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/index.html'
+      - 'ci/**'
+      - 'findings/**'
+      - 'results/**'
+      - '.github/workflows/benchmark-pages.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'zeroclaw-labs/zeroclaw-ab' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check the report history and render the single public file
+        run: |
+          python3 -B -m unittest discover -s tests -p 'test_ci_*.py'
+          python3 -B ci/dashboard.py
+          git diff --exit-code -- docs/index.html
+          mkdir site
+          cp docs/index.html site/
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
