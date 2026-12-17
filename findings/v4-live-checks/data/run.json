@@ -1,0 +1,56 @@
+{
+  "batch_us": 2000,
+  "batches": 13,
+  "cargo_lock_sha256": "1375ec57c4946993c23a610d8fc0666625b12fd010be9d5b6fd21c539a0cd903",
+  "command": [
+    "cargo",
+    "+1.98.0",
+    "build",
+    "--profile",
+    "release",
+    "--locked",
+    "-j",
+    "6",
+    "-p",
+    "zeroclaw-config",
+    "--bin",
+    "zc_live_checks"
+  ],
+  "cpu": "Apple M2 Pro",
+  "end": "2026-12-15T18:52:18+00:00",
+  "incremental": false,
+  "inputs": {
+    "acl.rs": "1f79b413d1574c64e93bb94c6dcc852339c4f5f6216fae8230dfddb089a49bab",
+    "main.rs": "73ee77041db44c02b50d52c1a9c0fe14b20c3be4097de295f4c8c44b7a84c077",
+    "policy.patch": "2248774b0ea3053a211e1d33b97343e3d7bf492e8e528c9b1e0f1bd285cb2947"
+  },
+  "load_end": [
+    6.88330078125,
+    9.00244140625,
+    8.7041015625
+  ],
+  "load_start": [
+    6.1337890625,
+    9.068359375,
+    8.70166015625
+  ],
+  "original_policy_patch_sha256": "8531e9f4a17613e4bf18da3c9ef1e5a43ba6327b582520afd9573452d014aa66",
+  "patch_note": "Blank context lines normalized for Git whitespace checks. Reapplied to the pinned tree and verified byte-identical Rust source.",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "programs": {
+    "optimized": {
+      "bytes": 802736,
+      "sha256": "10dabdc64f2bee186cc3600f9b09afb9981b1de28f205c22f1ae2bedc042dcde"
+    },
+    "stock": {
+      "bytes": 802736,
+      "sha256": "75ffdbe4ad8c3fb8185d7913b57a52df038f19148df996d038a69ce0911abc6c"
+    }
+  },
+  "python": "3.14.6",
+  "rounds": 12,
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: aarch64-apple-darwin\nrelease: 1.98.0\nLLVM version: 22.1.8",
+  "seed": 13258,
+  "start": "2026-12-15T18:51:30+00:00",
+  "tree": "6a68c9d44f697c876998ee55af2861952d519a72"
+}

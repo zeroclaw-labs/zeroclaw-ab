@@ -1,0 +1,1460 @@
+[
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 16.733811993617564,
+  "min_ms": 16.25899999635294,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 16.550020984141156,
+  "min_ms": 16.108250012621284,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 17.168541497085243,
+  "min_ms": 16.791416972409934,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 16.84779199422337,
+  "min_ms": 16.37766696512699,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 16.737687488785014,
+  "min_ms": 16.38366701081395,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 16.830000502523035,
+  "min_ms": 16.411999997217208,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 16.846541489940137,
+  "min_ms": 16.265249985735863,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 16.720374987926334,
+  "min_ms": 16.098083986435086,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 16.513666516402736,
+  "min_ms": 15.952916000969708,
+  "rows_after": 0
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 16.715104517061263,
+  "min_ms": 16.398083011154085,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 17.72156250081025,
+  "min_ms": 16.763459017965943,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 17.18183350749314,
+  "min_ms": 16.90370897995308,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 17.207186960149556,
+  "min_ms": 16.64612500462681,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 17.006437497911975,
+  "min_ms": 16.624542011413723,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 17.20322947949171,
+  "min_ms": 16.682832967489958,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 17.363562976242974,
+  "min_ms": 16.787084052339196,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 17.001207976136357,
+  "min_ms": 16.4343339856714,
+  "rows_after": 200
+ },
+ {
+  "round": 1,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 17.056124517694116,
+  "min_ms": 16.56445802655071,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 18.336395994992927,
+  "min_ms": 16.772957984358072,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 17.161208495963365,
+  "min_ms": 16.55549998395145,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 16.46258300752379,
+  "min_ms": 15.769708959851414,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 16.36235450860113,
+  "min_ms": 15.934625000227243,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 16.498416487593204,
+  "min_ms": 15.915790980216116,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 17.173187516164035,
+  "min_ms": 16.11404202412814,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 16.88468750216998,
+  "min_ms": 16.444499953649938,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 16.78637450095266,
+  "min_ms": 15.94424998620525,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 16.708999988622963,
+  "min_ms": 16.171124996617436,
+  "rows_after": 0
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 17.30352104641497,
+  "min_ms": 16.892208950594068,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 17.459563008742407,
+  "min_ms": 16.95833296980709,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 17.528645519632846,
+  "min_ms": 16.770708025433123,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 17.47462499770336,
+  "min_ms": 17.12899998528883,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 17.71250000456348,
+  "min_ms": 17.060625017620623,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 17.019499995512888,
+  "min_ms": 16.609375015832484,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 17.0783955254592,
+  "min_ms": 15.97733300877735,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 16.87020852114074,
+  "min_ms": 16.56279101734981,
+  "rows_after": 200
+ },
+ {
+  "round": 2,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 18.22108350461349,
+  "min_ms": 16.553582972846925,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 16.47787500405684,
+  "min_ms": 16.077500011306256,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 16.436562495073304,
+  "min_ms": 16.129458032082766,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 16.672104015015066,
+  "min_ms": 16.159042017534375,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 16.87929150648415,
+  "min_ms": 15.88237500982359,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 17.393249494489282,
+  "min_ms": 16.55420899624005,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 16.98493750882335,
+  "min_ms": 16.318792011588812,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 16.99312499840744,
+  "min_ms": 16.36408403282985,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 17.07235400681384,
+  "min_ms": 16.588292026426643,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 17.115187511080876,
+  "min_ms": 16.819040989503264,
+  "rows_after": 0
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 17.396521026967093,
+  "min_ms": 16.865250014234334,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 17.30720853083767,
+  "min_ms": 16.563375014811754,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 17.55383299314417,
+  "min_ms": 17.156167014036328,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 17.069791501853615,
+  "min_ms": 16.50262501789257,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 16.880979033885524,
+  "min_ms": 16.408166964538395,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 16.890271042939276,
+  "min_ms": 16.501166974194348,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 17.081228463212028,
+  "min_ms": 16.371082980185747,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 17.48083348502405,
+  "min_ms": 16.719540988560766,
+  "rows_after": 200
+ },
+ {
+  "round": 3,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 17.353646020637825,
+  "min_ms": 16.96066599106416,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 16.61675001378171,
+  "min_ms": 15.824375033844262,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 16.905958531424403,
+  "min_ms": 15.695459034759551,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 17.12822902482003,
+  "min_ms": 16.785125015303493,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 17.510291509097442,
+  "min_ms": 16.32054097717628,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 17.784437484806404,
+  "min_ms": 16.5112090180628,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 18.40816647745669,
+  "min_ms": 17.330250004306436,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 19.075541524216533,
+  "min_ms": 17.82170799560845,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 30.297958001028746,
+  "min_ms": 24.0444170194678,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 19.178603979526088,
+  "min_ms": 17.574582947418094,
+  "rows_after": 0
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 18.84220849024132,
+  "min_ms": 17.72087498102337,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 18.23541647172533,
+  "min_ms": 17.811875033657998,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 19.159792020218447,
+  "min_ms": 18.04770901799202,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 19.379895500605926,
+  "min_ms": 18.329624959733337,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 19.139291514875367,
+  "min_ms": 18.046709010377526,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 20.265270490199327,
+  "min_ms": 18.440999963786453,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 31.463083490962163,
+  "min_ms": 23.020709049887955,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 24.08958348678425,
+  "min_ms": 19.125499995425344,
+  "rows_after": 200
+ },
+ {
+  "round": 4,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 20.84602101240307,
+  "min_ms": 18.30550003796816,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 17.971812543692067,
+  "min_ms": 17.17800000915304,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 19.02043749578297,
+  "min_ms": 17.610750044696033,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 18.563937483122572,
+  "min_ms": 17.729499959386885,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 17.844791495008394,
+  "min_ms": 17.22416700795293,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 18.225312524009496,
+  "min_ms": 16.974708007182926,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 17.398791504092515,
+  "min_ms": 16.642750008031726,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 17.7600834867917,
+  "min_ms": 17.081333964597434,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 17.7501454600133,
+  "min_ms": 17.208500008564442,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 18.579187541035935,
+  "min_ms": 17.645500018261373,
+  "rows_after": 0
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 18.719291518209502,
+  "min_ms": 17.98670896096155,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 18.909729493316263,
+  "min_ms": 18.273624998982996,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 20.801041973754764,
+  "min_ms": 19.13875003810972,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 22.34554197639227,
+  "min_ms": 19.96979198884219,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 19.946187472669408,
+  "min_ms": 18.61708302749321,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 19.508916506310925,
+  "min_ms": 18.943625036627054,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 20.713395526399836,
+  "min_ms": 18.574166984762996,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 18.972667021444067,
+  "min_ms": 18.339333008043468,
+  "rows_after": 200
+ },
+ {
+  "round": 5,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 18.6399164958857,
+  "min_ms": 17.98558299196884,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 17.940187477506697,
+  "min_ms": 17.592750024050474,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 18.318770482437685,
+  "min_ms": 17.53516698954627,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 18.421374988975003,
+  "min_ms": 17.17879099305719,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 17.877270991448313,
+  "min_ms": 17.226832977030426,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 18.922062998171896,
+  "min_ms": 18.3074590167962,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 18.83391651790589,
+  "min_ms": 16.9562500086613,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 17.75927099515684,
+  "min_ms": 17.024000000674278,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 18.45297947875224,
+  "min_ms": 17.255667014978826,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 19.296249985927716,
+  "min_ms": 18.07104202453047,
+  "rows_after": 0
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 19.957249489380047,
+  "min_ms": 18.86625000042841,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 19.998166477307677,
+  "min_ms": 19.129999971482903,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 21.660292026354,
+  "min_ms": 20.920542010571808,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 23.109770991140977,
+  "min_ms": 21.711417008191347,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 21.796520508360118,
+  "min_ms": 19.567791023291647,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 20.943687472026795,
+  "min_ms": 19.917708006687462,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 19.91110449307598,
+  "min_ms": 18.008458020631224,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 18.383541493676603,
+  "min_ms": 17.231709032785147,
+  "rows_after": 200
+ },
+ {
+  "round": 6,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 19.130395987303928,
+  "min_ms": 17.77495798887685,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 18.650082987733185,
+  "min_ms": 17.172500025480986,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 17.564333509653807,
+  "min_ms": 16.74029097193852,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 17.761187511496246,
+  "min_ms": 17.136125010438263,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 18.38818800752051,
+  "min_ms": 17.457000038120896,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 18.574374495074153,
+  "min_ms": 17.1585000352934,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 18.313708482310176,
+  "min_ms": 16.554208006709814,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 18.473520991392434,
+  "min_ms": 17.57458399515599,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 18.210854468634352,
+  "min_ms": 17.269749951083213,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 18.541208002716303,
+  "min_ms": 17.752958985511214,
+  "rows_after": 0
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 18.815541523508728,
+  "min_ms": 17.758917005266994,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 19.12074998836033,
+  "min_ms": 18.084333976730704,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 18.713437486439943,
+  "min_ms": 17.85229198867455,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 18.976459017721936,
+  "min_ms": 18.04975001141429,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 18.44749998417683,
+  "min_ms": 17.40754203638062,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 18.101478985045105,
+  "min_ms": 17.442124953959137,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 18.28762501827441,
+  "min_ms": 17.472957959398627,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 19.224250019760802,
+  "min_ms": 17.573916993569583,
+  "rows_after": 200
+ },
+ {
+  "round": 7,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 17.77577050961554,
+  "min_ms": 17.07808399805799,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 17.458374990383163,
+  "min_ms": 16.77591702900827,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 17.937146039912477,
+  "min_ms": 16.95774996187538,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 17.734979512169957,
+  "min_ms": 16.798749973531812,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 18.319458526093513,
+  "min_ms": 17.431334010325372,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 18.46160349668935,
+  "min_ms": 17.93208299204707,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 19.585228990763426,
+  "min_ms": 18.061499984469265,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 20.094917039386928,
+  "min_ms": 18.67162500275299,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 18.89437501085922,
+  "min_ms": 17.864290974102914,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 19.269104028353468,
+  "min_ms": 17.773832951206714,
+  "rows_after": 0
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 19.238187494920567,
+  "min_ms": 17.967791995033622,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 19.54887551255524,
+  "min_ms": 18.446999951265752,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 18.82104150718078,
+  "min_ms": 18.378624983597547,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 18.63156250328757,
+  "min_ms": 17.37954100826755,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 18.54810450458899,
+  "min_ms": 17.349166970234364,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 18.97045853547752,
+  "min_ms": 18.100540968589485,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 19.12222951068543,
+  "min_ms": 18.5531250317581,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 19.24956199945882,
+  "min_ms": 18.421042012050748,
+  "rows_after": 200
+ },
+ {
+  "round": 8,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 19.002021028427407,
+  "min_ms": 18.35537498118356,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source",
+  "median_ms": 18.058457993902266,
+  "min_ms": 17.61341601377353,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_repeat",
+  "median_ms": 18.634041509358212,
+  "min_ms": 18.088874989189208,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4",
+  "median_ms": 19.048375019337982,
+  "min_ms": 17.853875004220754,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v4_live",
+  "median_ms": 18.939062516437843,
+  "min_ms": 18.421540968120098,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5",
+  "median_ms": 19.549229502445087,
+  "min_ms": 18.50100001320243,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "v5_live",
+  "median_ms": 19.32737499009818,
+  "min_ms": 18.509958987124264,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "source_base",
+  "median_ms": 19.00364548782818,
+  "min_ms": 17.939249984920025,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "proto",
+  "median_ms": 18.788521003443748,
+  "min_ms": 18.07999995071441,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 0,
+  "arm": "transport",
+  "median_ms": 18.623645475599915,
+  "min_ms": 17.49812497291714,
+  "rows_after": 0
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_repeat",
+  "median_ms": 19.49885400244966,
+  "min_ms": 18.081416026689112,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4",
+  "median_ms": 19.487771001877263,
+  "min_ms": 18.57904199277982,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v4_live",
+  "median_ms": 18.97187501890585,
+  "min_ms": 17.646374995820224,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5",
+  "median_ms": 19.20281251659617,
+  "min_ms": 18.530207977164537,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "v5_live",
+  "median_ms": 19.268270465545356,
+  "min_ms": 18.777291988953948,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source_base",
+  "median_ms": 19.254271523095667,
+  "min_ms": 18.743416003417224,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "proto",
+  "median_ms": 19.601062987931073,
+  "min_ms": 18.46770802512765,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "transport",
+  "median_ms": 19.914333504857495,
+  "min_ms": 18.44933402026072,
+  "rows_after": 200
+ },
+ {
+  "round": 9,
+  "kind": "startup",
+  "size": 200,
+  "arm": "source",
+  "median_ms": 19.429792009759694,
+  "min_ms": 18.26637500198558,
+  "rows_after": 200
+ }
+]
