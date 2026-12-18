@@ -1,5 +1,9 @@
 # zcab: A/B tests for ZeroClaw agents
 
+For V4 daemon measurements, see the [public dashboard](https://zeroclaw-labs.github.io/zeroclaw-ab/),
+the [offline dashboard](docs/index.html) and [how to run or archive a comparison](ci/README.md).
+These fixtures use synthetic accounts and loopback services.
+
 zcab runs the same small tasks through two or more **arms** and compares them. An
 arm is a ZeroClaw binary plus a configuration. Use it to answer questions like:
 

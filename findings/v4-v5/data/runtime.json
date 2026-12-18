@@ -1,0 +1,1414 @@
+{
+  "rounds": 10,
+  "edits_per_round": 24,
+  "arms": {
+    "v4": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-533-gdf0243849a)",
+        "size_bytes": 27864784,
+        "sha256": "75516abb1561b81c401af2b9f2fc368ccdc209250ba84d328fcd71726e16843b"
+      },
+      "schema": 4,
+      "connections": 0,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "median": {
+        "ready_ms": 65.9164,
+        "initial_mib": 30.5469,
+        "loaded_mib": 44.4531,
+        "held_cli_ms": 3029.5547,
+        "held_support_first_ms": 6.1111,
+        "finish_after_release_ms": 5.5358,
+        "next_first_ms": 4.375,
+        "edit_ms": 26.9999,
+        "agent_request_ms": 1.8645,
+        "agent_first_ms": 2.0175,
+        "agent_done_ms": 3.581,
+        "support_request_ms": 1.6789,
+        "support_first_ms": 1.8076,
+        "support_done_ms": 3.3685
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 27.181,
+          "95": 33.2841,
+          "99": 34.451
+        },
+        "agent_request_ms": {
+          "50": 1.8982,
+          "95": 2.3664,
+          "99": 5.2429
+        },
+        "agent_first_ms": {
+          "50": 2.0613,
+          "95": 2.6789,
+          "99": 5.5153
+        },
+        "agent_done_ms": {
+          "50": 3.6049,
+          "95": 4.9749,
+          "99": 7.1403
+        },
+        "support_request_ms": {
+          "50": 1.6875,
+          "95": 2.0607,
+          "99": 2.4667
+        },
+        "support_first_ms": {
+          "50": 1.8302,
+          "95": 2.321,
+          "99": 2.6645
+        },
+        "support_done_ms": {
+          "50": 3.349,
+          "95": 4.4505,
+          "99": 5.3439
+        }
+      }
+    },
+    "v4_live": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-534-g2554afd18f)",
+        "size_bytes": 27881424,
+        "sha256": "35a9db8c0d6039eef1159ff12509cf6ad16371c24d87416a3429e2a4eb65eed4"
+      },
+      "schema": 4,
+      "connections": 0,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "median": {
+        "ready_ms": 64.3725,
+        "initial_mib": 30.4297,
+        "loaded_mib": 45.6641,
+        "held_cli_ms": 50.8055,
+        "held_support_first_ms": 2.8208,
+        "finish_after_release_ms": 5.1698,
+        "next_first_ms": 4.142,
+        "edit_ms": 26.1852,
+        "agent_request_ms": 1.9209,
+        "agent_first_ms": 2.0894,
+        "agent_done_ms": 3.421,
+        "support_request_ms": 1.7179,
+        "support_first_ms": 1.8529,
+        "support_done_ms": 3.1857
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 26.4793,
+          "95": 31.451,
+          "99": 34.927
+        },
+        "agent_request_ms": {
+          "50": 1.9213,
+          "95": 2.4778,
+          "99": 2.8037
+        },
+        "agent_first_ms": {
+          "50": 2.0912,
+          "95": 2.7039,
+          "99": 3.5013
+        },
+        "agent_done_ms": {
+          "50": 3.5322,
+          "95": 4.9125,
+          "99": 5.4034
+        },
+        "support_request_ms": {
+          "50": 1.7173,
+          "95": 2.1088,
+          "99": 2.3707
+        },
+        "support_first_ms": {
+          "50": 1.8582,
+          "95": 2.3467,
+          "99": 3.9739
+        },
+        "support_done_ms": {
+          "50": 3.3178,
+          "95": 4.4958,
+          "99": 4.7449
+        }
+      }
+    },
+    "v5": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-539-gdb50b7e45b)",
+        "size_bytes": 28265600,
+        "sha256": "41d5ffb08f5d07823f853d5a74a8e32b8bb830a8e1d51d93f5ef4cb3fed5b6cc"
+      },
+      "schema": 5,
+      "connections": 3,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ]
+      ],
+      "median": {
+        "ready_ms": 57.8899,
+        "initial_mib": 30.9922,
+        "loaded_mib": 47.2344,
+        "held_cli_ms": 3031.5934,
+        "held_support_first_ms": 6.9139,
+        "finish_after_release_ms": 6.6954,
+        "next_first_ms": 5.2024,
+        "edit_ms": 26.6686,
+        "agent_request_ms": 2.0785,
+        "agent_first_ms": 2.3377,
+        "agent_done_ms": 3.5825,
+        "support_request_ms": 1.8772,
+        "support_first_ms": 2.1506,
+        "support_done_ms": 3.4382
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 26.8535,
+          "95": 31.9978,
+          "99": 34.0748
+        },
+        "agent_request_ms": {
+          "50": 2.077,
+          "95": 2.5897,
+          "99": 3.2839
+        },
+        "agent_first_ms": {
+          "50": 2.3395,
+          "95": 2.9133,
+          "99": 3.6822
+        },
+        "agent_done_ms": {
+          "50": 3.5955,
+          "95": 4.7808,
+          "99": 5.293
+        },
+        "support_request_ms": {
+          "50": 1.9014,
+          "95": 2.2359,
+          "99": 2.4882
+        },
+        "support_first_ms": {
+          "50": 2.131,
+          "95": 2.5381,
+          "99": 2.8223
+        },
+        "support_done_ms": {
+          "50": 3.4681,
+          "95": 4.5378,
+          "99": 4.9423
+        }
+      }
+    },
+    "v5_live": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-541-g21d75e1505)",
+        "size_bytes": 28265632,
+        "sha256": "562d33158a95fc5da95b28727d50513357bd2b74b2e4457f4d0e49654b74c5d8"
+      },
+      "schema": 5,
+      "connections": 3,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ]
+      ],
+      "median": {
+        "ready_ms": 56.8533,
+        "initial_mib": 31.1406,
+        "loaded_mib": 47.5547,
+        "held_cli_ms": 51.6635,
+        "held_support_first_ms": 3.2192,
+        "finish_after_release_ms": 6.7452,
+        "next_first_ms": 4.6818,
+        "edit_ms": 28.2282,
+        "agent_request_ms": 2.1536,
+        "agent_first_ms": 2.4472,
+        "agent_done_ms": 3.8057,
+        "support_request_ms": 1.9766,
+        "support_first_ms": 2.2421,
+        "support_done_ms": 3.491
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 28.1431,
+          "95": 34.1563,
+          "99": 38.8079
+        },
+        "agent_request_ms": {
+          "50": 2.1929,
+          "95": 2.7155,
+          "99": 3.5508
+        },
+        "agent_first_ms": {
+          "50": 2.474,
+          "95": 3.0604,
+          "99": 3.929
+        },
+        "agent_done_ms": {
+          "50": 3.8642,
+          "95": 4.9654,
+          "99": 6.0017
+        },
+        "support_request_ms": {
+          "50": 1.9833,
+          "95": 2.409,
+          "99": 2.998
+        },
+        "support_first_ms": {
+          "50": 2.2408,
+          "95": 2.7385,
+          "99": 3.476
+        },
+        "support_done_ms": {
+          "50": 3.6046,
+          "95": 4.696,
+          "99": 6.9891
+        }
+      }
+    },
+    "shared": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-541-g21d75e1505)",
+        "size_bytes": 28265632,
+        "sha256": "562d33158a95fc5da95b28727d50513357bd2b74b2e4457f4d0e49654b74c5d8"
+      },
+      "schema": 5,
+      "connections": 1,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ]
+      ],
+      "median": {
+        "ready_ms": 63.2746,
+        "initial_mib": 31.2266,
+        "loaded_mib": 46.5234,
+        "held_cli_ms": 49.7804,
+        "held_support_first_ms": 2.9043,
+        "finish_after_release_ms": 5.513,
+        "next_first_ms": 4.577,
+        "edit_ms": 26.4983,
+        "agent_request_ms": 1.9984,
+        "agent_first_ms": 2.2283,
+        "agent_done_ms": 3.6382,
+        "support_request_ms": 1.8185,
+        "support_first_ms": 2.012,
+        "support_done_ms": 3.4206
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 26.7597,
+          "95": 31.174,
+          "99": 33.0687
+        },
+        "agent_request_ms": {
+          "50": 2.0095,
+          "95": 2.5193,
+          "99": 3.2477
+        },
+        "agent_first_ms": {
+          "50": 2.2112,
+          "95": 2.7711,
+          "99": 3.6478
+        },
+        "agent_done_ms": {
+          "50": 3.6373,
+          "95": 4.5677,
+          "99": 6.0808
+        },
+        "support_request_ms": {
+          "50": 1.782,
+          "95": 2.1186,
+          "99": 2.7672
+        },
+        "support_first_ms": {
+          "50": 1.9575,
+          "95": 2.3795,
+          "99": 4.4185
+        },
+        "support_done_ms": {
+          "50": 3.386,
+          "95": 4.3602,
+          "99": 5.513
+        }
+      }
+    },
+    "v4_repeat": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-533-gdf0243849a)",
+        "size_bytes": 27864784,
+        "sha256": "75516abb1561b81c401af2b9f2fc368ccdc209250ba84d328fcd71726e16843b"
+      },
+      "schema": 4,
+      "connections": 0,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "median": {
+        "ready_ms": 62.5644,
+        "initial_mib": 30.3906,
+        "loaded_mib": 44.5312,
+        "held_cli_ms": 3030.1852,
+        "held_support_first_ms": 6.1787,
+        "finish_after_release_ms": 6.1407,
+        "next_first_ms": 4.3627,
+        "edit_ms": 26.0099,
+        "agent_request_ms": 1.8519,
+        "agent_first_ms": 2.0141,
+        "agent_done_ms": 3.415,
+        "support_request_ms": 1.6716,
+        "support_first_ms": 1.7921,
+        "support_done_ms": 3.2335
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 26.2117,
+          "95": 31.255,
+          "99": 34.2135
+        },
+        "agent_request_ms": {
+          "50": 1.8949,
+          "95": 2.3972,
+          "99": 2.6455
+        },
+        "agent_first_ms": {
+          "50": 2.0652,
+          "95": 2.6238,
+          "99": 3.648
+        },
+        "agent_done_ms": {
+          "50": 3.6146,
+          "95": 4.7415,
+          "99": 5.0394
+        },
+        "support_request_ms": {
+          "50": 1.699,
+          "95": 2.079,
+          "99": 2.821
+        },
+        "support_first_ms": {
+          "50": 1.8347,
+          "95": 2.2856,
+          "99": 3.016
+        },
+        "support_done_ms": {
+          "50": 3.2952,
+          "95": 4.3825,
+          "99": 5.0949
+        }
+      }
+    },
+    "source_base": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-258-g4b3e1d8466)",
+        "size_bytes": 26183472,
+        "sha256": "4ed72ed2096d01e5c1ea954225351c2194a725ba1e371511b76c30890c74b4f8"
+      },
+      "schema": 4,
+      "connections": 0,
+      "tcp_counts": [
+        [
+          48,
+          0
+        ]
+      ],
+      "median": {
+        "ready_ms": 66.5646,
+        "initial_mib": 30.25,
+        "loaded_mib": 45.1953,
+        "held_cli_ms": 3029.8043,
+        "held_support_first_ms": 137.0921,
+        "finish_after_release_ms": 3.5785,
+        "next_first_ms": 121.2789,
+        "edit_ms": 23.175,
+        "agent_request_ms": 120.7989,
+        "agent_first_ms": 121.0706,
+        "agent_done_ms": 122.5137,
+        "support_request_ms": 121.5169,
+        "support_first_ms": 121.8252,
+        "support_done_ms": 123.1638
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 23.176,
+          "95": 26.5643,
+          "99": 28.8142
+        },
+        "agent_request_ms": {
+          "50": 120.419,
+          "95": 128.0147,
+          "99": 131.348
+        },
+        "agent_first_ms": {
+          "50": 120.9062,
+          "95": 128.2698,
+          "99": 131.605
+        },
+        "agent_done_ms": {
+          "50": 122.3661,
+          "95": 129.7965,
+          "99": 133.6134
+        },
+        "support_request_ms": {
+          "50": 120.5385,
+          "95": 128.7523,
+          "99": 136.9567
+        },
+        "support_first_ms": {
+          "50": 120.9328,
+          "95": 129.342,
+          "99": 137.2092
+        },
+        "support_done_ms": {
+          "50": 122.4287,
+          "95": 130.4388,
+          "99": 138.2619
+        }
+      }
+    },
+    "proto": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-341-gc387998129)",
+        "size_bytes": 26217312,
+        "sha256": "28d05fce2a6598309ce1d6d328bd68bd6a9a05f6623de0ecd8baa97801045645"
+      },
+      "schema": 5,
+      "connections": 0,
+      "tcp_counts": [
+        [
+          48,
+          0
+        ]
+      ],
+      "median": {
+        "ready_ms": 58.0187,
+        "initial_mib": 29.8906,
+        "loaded_mib": 45.3125,
+        "held_cli_ms": 3030.3535,
+        "held_support_first_ms": 144.4465,
+        "finish_after_release_ms": 4.3727,
+        "next_first_ms": 123.5797,
+        "edit_ms": 22.7549,
+        "agent_request_ms": 121.7599,
+        "agent_first_ms": 122.2049,
+        "agent_done_ms": 123.7712,
+        "support_request_ms": 122.0881,
+        "support_first_ms": 122.6457,
+        "support_done_ms": 123.7587
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 22.9103,
+          "95": 25.7924,
+          "99": 30.5717
+        },
+        "agent_request_ms": {
+          "50": 121.2569,
+          "95": 130.2721,
+          "99": 134.0291
+        },
+        "agent_first_ms": {
+          "50": 121.5455,
+          "95": 131.2849,
+          "99": 134.2213
+        },
+        "agent_done_ms": {
+          "50": 123.2712,
+          "95": 132.9013,
+          "99": 135.7539
+        },
+        "support_request_ms": {
+          "50": 121.1477,
+          "95": 131.3092,
+          "99": 139.7696
+        },
+        "support_first_ms": {
+          "50": 121.6868,
+          "95": 131.7431,
+          "99": 140.1678
+        },
+        "support_done_ms": {
+          "50": 123.0891,
+          "95": 133.4467,
+          "99": 142.4556
+        }
+      }
+    },
+    "transport": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-381-gf2b66b962f)",
+        "size_bytes": 26217376,
+        "sha256": "d3c2207d1011feb243ba39d446090d224e011469c2fe9a6afbfddbaa2b6ba59f"
+      },
+      "schema": 5,
+      "connections": 0,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "median": {
+        "ready_ms": 55.1747,
+        "initial_mib": 30.0234,
+        "loaded_mib": 44.2031,
+        "held_cli_ms": 3029.2491,
+        "held_support_first_ms": 7.4371,
+        "finish_after_release_ms": 5.7754,
+        "next_first_ms": 5.6784,
+        "edit_ms": 22.3968,
+        "agent_request_ms": 2.5255,
+        "agent_first_ms": 2.6975,
+        "agent_done_ms": 4.2452,
+        "support_request_ms": 2.2651,
+        "support_first_ms": 2.3892,
+        "support_done_ms": 3.9574
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 22.3866,
+          "95": 27.0519,
+          "99": 31.0756
+        },
+        "agent_request_ms": {
+          "50": 2.4907,
+          "95": 3.0476,
+          "99": 3.7581
+        },
+        "agent_first_ms": {
+          "50": 2.6603,
+          "95": 3.4829,
+          "99": 4.1823
+        },
+        "agent_done_ms": {
+          "50": 4.1977,
+          "95": 5.3477,
+          "99": 6.065
+        },
+        "support_request_ms": {
+          "50": 2.2665,
+          "95": 2.6693,
+          "99": 3.2724
+        },
+        "support_first_ms": {
+          "50": 2.4074,
+          "95": 2.9809,
+          "99": 5.5258
+        },
+        "support_done_ms": {
+          "50": 3.9254,
+          "95": 5.0162,
+          "99": 5.8315
+        }
+      }
+    },
+    "source": {
+      "binary": {
+        "version": "zeroclaw 0.9.0 (v0.9.0-621-gaa57c766f8)",
+        "size_bytes": 26800768,
+        "sha256": "3a983d34a1b31c8a1b24cd150fe821003925c194d3bdf569e3d0e052977b3ec7"
+      },
+      "schema": 5,
+      "connections": 3,
+      "tcp_counts": [
+        [
+          1,
+          1
+        ]
+      ],
+      "median": {
+        "ready_ms": 58.5943,
+        "initial_mib": 30.5938,
+        "loaded_mib": 45.25,
+        "held_cli_ms": 3030.2303,
+        "held_support_first_ms": 6.7967,
+        "finish_after_release_ms": 5.1424,
+        "next_first_ms": 5.0318,
+        "edit_ms": 22.327,
+        "agent_request_ms": 2.8109,
+        "agent_first_ms": 3.0945,
+        "agent_done_ms": 4.4427,
+        "support_request_ms": 2.5469,
+        "support_first_ms": 2.7986,
+        "support_done_ms": 4.1649
+      },
+      "pooled_ms": {
+        "edit_ms": {
+          "50": 22.4305,
+          "95": 26.3243,
+          "99": 28.7912
+        },
+        "agent_request_ms": {
+          "50": 2.7887,
+          "95": 3.2268,
+          "99": 4.3934
+        },
+        "agent_first_ms": {
+          "50": 3.0603,
+          "95": 3.6155,
+          "99": 5.7701
+        },
+        "agent_done_ms": {
+          "50": 4.3964,
+          "95": 5.4105,
+          "99": 7.9945
+        },
+        "support_request_ms": {
+          "50": 2.5041,
+          "95": 2.9016,
+          "99": 3.154
+        },
+        "support_first_ms": {
+          "50": 2.775,
+          "95": 3.233,
+          "99": 3.4471
+        },
+        "support_done_ms": {
+          "50": 4.1198,
+          "95": 5.2043,
+          "99": 5.5294
+        }
+      }
+    }
+  },
+  "deltas": {
+    "v4_repeat_minus_v4": {
+      "ready_ms": {
+        "median": -2.2116,
+        "low95": -7.1645,
+        "high95": 2.0076
+      },
+      "initial_mib": {
+        "median": -0.1719,
+        "low95": -0.3594,
+        "high95": 0.1719
+      },
+      "loaded_mib": {
+        "median": 0.0781,
+        "low95": -0.2656,
+        "high95": 0.2969
+      },
+      "held_cli_ms": {
+        "median": 1.0573,
+        "low95": -1.0288,
+        "high95": 2.1075
+      },
+      "held_support_first_ms": {
+        "median": 0.7571,
+        "low95": -1.1247,
+        "high95": 1.9685
+      },
+      "finish_after_release_ms": {
+        "median": 0.8294,
+        "low95": -1.3757,
+        "high95": 2.0879
+      },
+      "next_first_ms": {
+        "median": 0.0219,
+        "low95": -2.0946,
+        "high95": 1.3708
+      },
+      "edit_ms": {
+        "median": -0.1433,
+        "low95": -2.6897,
+        "high95": 0.8794
+      },
+      "agent_request_ms": {
+        "median": -0.002,
+        "low95": -0.1255,
+        "high95": 0.1092
+      },
+      "agent_first_ms": {
+        "median": 0.0059,
+        "low95": -0.1662,
+        "high95": 0.1246
+      },
+      "agent_done_ms": {
+        "median": -0.0763,
+        "low95": -0.2577,
+        "high95": 0.2959
+      },
+      "support_request_ms": {
+        "median": 0.0062,
+        "low95": -0.0352,
+        "high95": 0.062
+      },
+      "support_first_ms": {
+        "median": 0.0008,
+        "low95": -0.0753,
+        "high95": 0.0672
+      },
+      "support_done_ms": {
+        "median": -0.1121,
+        "low95": -0.1827,
+        "high95": 0.1641
+      },
+      "size_bytes": 0
+    },
+    "v4_live_minus_v4": {
+      "ready_ms": {
+        "median": -3.4325,
+        "low95": -7.7732,
+        "high95": 4.2623
+      },
+      "initial_mib": {
+        "median": -0.0625,
+        "low95": -0.4688,
+        "high95": 0.0312
+      },
+      "loaded_mib": {
+        "median": 1.1875,
+        "low95": 0.7031,
+        "high95": 1.6875
+      },
+      "held_support_first_ms": {
+        "median": -3.0605,
+        "low95": -3.7286,
+        "high95": -1.9815
+      },
+      "finish_after_release_ms": {
+        "median": -0.487,
+        "low95": -2.4916,
+        "high95": 2.7683
+      },
+      "edit_ms": {
+        "median": 0.1462,
+        "low95": -2.3523,
+        "high95": 1.4743
+      },
+      "agent_request_ms": {
+        "median": 0.0315,
+        "low95": -0.0864,
+        "high95": 0.2111
+      },
+      "agent_first_ms": {
+        "median": 0.0304,
+        "low95": -0.1124,
+        "high95": 0.2391
+      },
+      "agent_done_ms": {
+        "median": 0.1002,
+        "low95": -0.2884,
+        "high95": 0.2983
+      },
+      "support_request_ms": {
+        "median": 0.0325,
+        "low95": -0.0481,
+        "high95": 0.1269
+      },
+      "support_first_ms": {
+        "median": 0.0418,
+        "low95": -0.0492,
+        "high95": 0.131
+      },
+      "support_done_ms": {
+        "median": -0.0569,
+        "low95": -0.2567,
+        "high95": 0.1923
+      },
+      "size_bytes": 16640
+    },
+    "v5_minus_v4": {
+      "ready_ms": {
+        "median": -8.1112,
+        "low95": -10.7783,
+        "high95": -5.8922
+      },
+      "initial_mib": {
+        "median": 0.4531,
+        "low95": 0.2656,
+        "high95": 0.5859
+      },
+      "loaded_mib": {
+        "median": 2.8594,
+        "low95": 2.6094,
+        "high95": 3.0469
+      },
+      "held_cli_ms": {
+        "median": 2.3804,
+        "low95": 0.2705,
+        "high95": 4.5831
+      },
+      "held_support_first_ms": {
+        "median": 1.4409,
+        "low95": -0.0457,
+        "high95": 2.3235
+      },
+      "finish_after_release_ms": {
+        "median": 0.9045,
+        "low95": -1.071,
+        "high95": 3.0479
+      },
+      "next_first_ms": {
+        "median": 0.9242,
+        "low95": -1.4665,
+        "high95": 3.6032
+      },
+      "edit_ms": {
+        "median": -0.3113,
+        "low95": -1.7031,
+        "high95": 1.4759
+      },
+      "agent_request_ms": {
+        "median": 0.2216,
+        "low95": 0.0161,
+        "high95": 0.3153
+      },
+      "agent_first_ms": {
+        "median": 0.3237,
+        "low95": 0.0826,
+        "high95": 0.4304
+      },
+      "agent_done_ms": {
+        "median": 0.0428,
+        "low95": -0.1915,
+        "high95": 0.4644
+      },
+      "support_request_ms": {
+        "median": 0.214,
+        "low95": 0.102,
+        "high95": 0.2982
+      },
+      "support_first_ms": {
+        "median": 0.3424,
+        "low95": 0.2281,
+        "high95": 0.4031
+      },
+      "support_done_ms": {
+        "median": 0.1446,
+        "low95": 0.0306,
+        "high95": 0.2271
+      },
+      "size_bytes": 400816
+    },
+    "v5_live_minus_v5": {
+      "ready_ms": {
+        "median": 1.6525,
+        "low95": -4.4099,
+        "high95": 6.2204
+      },
+      "initial_mib": {
+        "median": 0.2031,
+        "low95": 0.0234,
+        "high95": 0.375
+      },
+      "loaded_mib": {
+        "median": 0.3125,
+        "low95": -0.0312,
+        "high95": 0.5938
+      },
+      "held_support_first_ms": {
+        "median": -3.8672,
+        "low95": -4.1992,
+        "high95": -3.0899
+      },
+      "finish_after_release_ms": {
+        "median": 0.2963,
+        "low95": -2.0613,
+        "high95": 1.6895
+      },
+      "edit_ms": {
+        "median": 0.963,
+        "low95": -0.1528,
+        "high95": 2.5678
+      },
+      "agent_request_ms": {
+        "median": 0.0851,
+        "low95": -0.0348,
+        "high95": 0.2585
+      },
+      "agent_first_ms": {
+        "median": 0.1188,
+        "low95": -0.0416,
+        "high95": 0.3166
+      },
+      "agent_done_ms": {
+        "median": 0.2975,
+        "low95": -0.0742,
+        "high95": 0.4592
+      },
+      "support_request_ms": {
+        "median": 0.0808,
+        "low95": -0.016,
+        "high95": 0.1995
+      },
+      "support_first_ms": {
+        "median": 0.0895,
+        "low95": -0.0146,
+        "high95": 0.1997
+      },
+      "support_done_ms": {
+        "median": 0.0612,
+        "low95": -0.0968,
+        "high95": 0.3085
+      },
+      "size_bytes": 32
+    },
+    "v5_live_minus_v4_live": {
+      "ready_ms": {
+        "median": -8.6623,
+        "low95": -13.7543,
+        "high95": 2.4248
+      },
+      "initial_mib": {
+        "median": 0.8516,
+        "low95": 0.5625,
+        "high95": 0.9453
+      },
+      "loaded_mib": {
+        "median": 1.9062,
+        "low95": 1.4375,
+        "high95": 2.4375
+      },
+      "held_cli_ms": {
+        "median": 1.7407,
+        "low95": -0.0231,
+        "high95": 5.1005
+      },
+      "held_support_first_ms": {
+        "median": 0.4432,
+        "low95": 0.1535,
+        "high95": 0.6364
+      },
+      "finish_after_release_ms": {
+        "median": 1.1763,
+        "low95": -0.8869,
+        "high95": 2.3744
+      },
+      "next_first_ms": {
+        "median": 0.624,
+        "low95": -0.3146,
+        "high95": 2.0227
+      },
+      "edit_ms": {
+        "median": 1.2395,
+        "low95": 0.0534,
+        "high95": 2.7205
+      },
+      "agent_request_ms": {
+        "median": 0.3034,
+        "low95": 0.1319,
+        "high95": 0.3725
+      },
+      "agent_first_ms": {
+        "median": 0.3832,
+        "low95": 0.2337,
+        "high95": 0.5086
+      },
+      "agent_done_ms": {
+        "median": 0.3598,
+        "low95": -0.0615,
+        "high95": 0.5852
+      },
+      "support_request_ms": {
+        "median": 0.2707,
+        "low95": 0.1734,
+        "high95": 0.3497
+      },
+      "support_first_ms": {
+        "median": 0.391,
+        "low95": 0.2866,
+        "high95": 0.4832
+      },
+      "support_done_ms": {
+        "median": 0.3053,
+        "low95": 0.1237,
+        "high95": 0.4359
+      },
+      "size_bytes": 384208
+    },
+    "shared_minus_v5_live": {
+      "ready_ms": {
+        "median": 5.693,
+        "low95": 0.3148,
+        "high95": 7.4353
+      },
+      "initial_mib": {
+        "median": 0.0625,
+        "low95": -0.125,
+        "high95": 0.25
+      },
+      "loaded_mib": {
+        "median": -1.0312,
+        "low95": -1.3906,
+        "high95": -0.8203
+      },
+      "held_cli_ms": {
+        "median": -1.6186,
+        "low95": -3.7169,
+        "high95": -0.4641
+      },
+      "held_support_first_ms": {
+        "median": -0.2698,
+        "low95": -0.4908,
+        "high95": -0.0865
+      },
+      "finish_after_release_ms": {
+        "median": -0.945,
+        "low95": -2.9388,
+        "high95": 2.0854
+      },
+      "next_first_ms": {
+        "median": -0.5034,
+        "low95": -0.9685,
+        "high95": 0.0763
+      },
+      "edit_ms": {
+        "median": -0.9787,
+        "low95": -2.502,
+        "high95": -0.4894
+      },
+      "agent_request_ms": {
+        "median": -0.1591,
+        "low95": -0.2652,
+        "high95": -0.068
+      },
+      "agent_first_ms": {
+        "median": -0.2318,
+        "low95": -0.3568,
+        "high95": -0.1172
+      },
+      "agent_done_ms": {
+        "median": -0.3455,
+        "low95": -0.4337,
+        "high95": 0.0889
+      },
+      "support_request_ms": {
+        "median": -0.2069,
+        "low95": -0.2289,
+        "high95": -0.1475
+      },
+      "support_first_ms": {
+        "median": -0.2829,
+        "low95": -0.3251,
+        "high95": -0.2168
+      },
+      "support_done_ms": {
+        "median": -0.1783,
+        "low95": -0.4295,
+        "high95": 0.061
+      },
+      "size_bytes": 0
+    },
+    "shared_minus_v4_live": {
+      "ready_ms": {
+        "median": -2.2623,
+        "low95": -9.2525,
+        "high95": 4.226
+      },
+      "initial_mib": {
+        "median": 0.7969,
+        "low95": 0.4844,
+        "high95": 0.9844
+      },
+      "loaded_mib": {
+        "median": 0.7656,
+        "low95": 0.4062,
+        "high95": 1.2969
+      },
+      "held_cli_ms": {
+        "median": -0.2694,
+        "low95": -2.4076,
+        "high95": 2.2426
+      },
+      "held_support_first_ms": {
+        "median": 0.0286,
+        "low95": -0.0983,
+        "high95": 0.3118
+      },
+      "finish_after_release_ms": {
+        "median": 0.2448,
+        "low95": -1.5683,
+        "high95": 2.3908
+      },
+      "next_first_ms": {
+        "median": -0.1287,
+        "low95": -0.4869,
+        "high95": 0.9799
+      },
+      "edit_ms": {
+        "median": 0.4542,
+        "low95": -1.3631,
+        "high95": 0.8297
+      },
+      "agent_request_ms": {
+        "median": 0.1051,
+        "low95": -0.0664,
+        "high95": 0.2153
+      },
+      "agent_first_ms": {
+        "median": 0.1584,
+        "low95": -0.0077,
+        "high95": 0.2517
+      },
+      "agent_done_ms": {
+        "median": 0.0335,
+        "low95": -0.2187,
+        "high95": 0.3341
+      },
+      "support_request_ms": {
+        "median": 0.0849,
+        "low95": -0.0381,
+        "high95": 0.1283
+      },
+      "support_first_ms": {
+        "median": 0.1177,
+        "low95": 0.0061,
+        "high95": 0.1683
+      },
+      "support_done_ms": {
+        "median": 0.0916,
+        "low95": -0.1841,
+        "high95": 0.3677
+      },
+      "size_bytes": 384208
+    },
+    "source_minus_source_base": {
+      "ready_ms": {
+        "median": -7.9703,
+        "low95": -11.3138,
+        "high95": -4.1074
+      },
+      "initial_mib": {
+        "median": 0.3594,
+        "low95": 0.1719,
+        "high95": 0.5469
+      },
+      "loaded_mib": {
+        "median": 0.1484,
+        "low95": -0.125,
+        "high95": 0.2578
+      },
+      "held_cli_ms": {
+        "median": 0.3331,
+        "low95": -0.1459,
+        "high95": 1.2534
+      },
+      "held_support_first_ms": {
+        "median": -130.1754,
+        "low95": -136.7786,
+        "high95": -124.4554
+      },
+      "finish_after_release_ms": {
+        "median": 1.5639,
+        "low95": 0.5578,
+        "high95": 3.4392
+      },
+      "next_first_ms": {
+        "median": -116.2839,
+        "low95": -117.3829,
+        "high95": -113.8564
+      },
+      "edit_ms": {
+        "median": -0.6401,
+        "low95": -1.907,
+        "high95": 1.3662
+      },
+      "agent_request_ms": {
+        "median": -117.9733,
+        "low95": -119.2802,
+        "high95": -116.5429
+      },
+      "agent_first_ms": {
+        "median": -117.967,
+        "low95": -119.3045,
+        "high95": -116.672
+      },
+      "agent_done_ms": {
+        "median": -118.071,
+        "low95": -119.7755,
+        "high95": -116.4567
+      },
+      "support_request_ms": {
+        "median": -119.0705,
+        "low95": -119.5323,
+        "high95": -116.2499
+      },
+      "support_first_ms": {
+        "median": -119.1084,
+        "low95": -119.7086,
+        "high95": -116.6505
+      },
+      "support_done_ms": {
+        "median": -118.9901,
+        "low95": -119.5859,
+        "high95": -116.5696
+      },
+      "size_bytes": 617296
+    },
+    "transport_minus_proto": {
+      "ready_ms": {
+        "median": -1.3798,
+        "low95": -4.9258,
+        "high95": 2.3738
+      },
+      "initial_mib": {
+        "median": 0.1016,
+        "low95": -0.0938,
+        "high95": 0.2812
+      },
+      "loaded_mib": {
+        "median": -1.1953,
+        "low95": -1.4844,
+        "high95": -0.9375
+      },
+      "held_cli_ms": {
+        "median": -1.1476,
+        "low95": -4.4797,
+        "high95": -0.0809
+      },
+      "held_support_first_ms": {
+        "median": -137.7655,
+        "low95": -140.625,
+        "high95": -133.3289
+      },
+      "finish_after_release_ms": {
+        "median": 1.9209,
+        "low95": 0.9502,
+        "high95": 3.9672
+      },
+      "next_first_ms": {
+        "median": -117.9844,
+        "low95": -120.7319,
+        "high95": -115.581
+      },
+      "edit_ms": {
+        "median": -0.5337,
+        "low95": -1.3142,
+        "high95": 1.2057
+      },
+      "agent_request_ms": {
+        "median": -119.2428,
+        "low95": -121.1828,
+        "high95": -117.4528
+      },
+      "agent_first_ms": {
+        "median": -119.5399,
+        "low95": -121.2811,
+        "high95": -117.525
+      },
+      "agent_done_ms": {
+        "median": -119.4357,
+        "low95": -121.4835,
+        "high95": -117.6129
+      },
+      "support_request_ms": {
+        "median": -119.7471,
+        "low95": -120.6105,
+        "high95": -118.1374
+      },
+      "support_first_ms": {
+        "median": -120.0558,
+        "low95": -120.9287,
+        "high95": -118.3564
+      },
+      "support_done_ms": {
+        "median": -119.8106,
+        "low95": -121.0023,
+        "high95": -118.4827
+      },
+      "size_bytes": 64
+    },
+    "source_minus_transport": {
+      "ready_ms": {
+        "median": 4.9884,
+        "low95": -3.3072,
+        "high95": 6.5528
+      },
+      "initial_mib": {
+        "median": 0.5938,
+        "low95": 0.3906,
+        "high95": 0.9375
+      },
+      "loaded_mib": {
+        "median": 1.1406,
+        "low95": 0.8047,
+        "high95": 1.2578
+      },
+      "held_cli_ms": {
+        "median": 1.0591,
+        "low95": -0.3373,
+        "high95": 2.1139
+      },
+      "held_support_first_ms": {
+        "median": -0.2839,
+        "low95": -1.5863,
+        "high95": 1.8062
+      },
+      "finish_after_release_ms": {
+        "median": -0.4168,
+        "low95": -1.3903,
+        "high95": 0.7492
+      },
+      "next_first_ms": {
+        "median": -0.5272,
+        "low95": -1.2404,
+        "high95": 0.4055
+      },
+      "edit_ms": {
+        "median": 0.2668,
+        "low95": -1.3639,
+        "high95": 1.1622
+      },
+      "agent_request_ms": {
+        "median": 0.2449,
+        "low95": 0.1399,
+        "high95": 0.4163
+      },
+      "agent_first_ms": {
+        "median": 0.3468,
+        "low95": 0.1914,
+        "high95": 0.5607
+      },
+      "agent_done_ms": {
+        "median": 0.1771,
+        "low95": -0.0578,
+        "high95": 0.4009
+      },
+      "support_request_ms": {
+        "median": 0.3012,
+        "low95": 0.1039,
+        "high95": 0.3636
+      },
+      "support_first_ms": {
+        "median": 0.3977,
+        "low95": 0.1947,
+        "high95": 0.5017
+      },
+      "support_done_ms": {
+        "median": 0.2133,
+        "low95": -0.0093,
+        "high95": 0.4494
+      },
+      "size_bytes": 583392
+    }
+  }
+}

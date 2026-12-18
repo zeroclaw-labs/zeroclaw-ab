@@ -1,0 +1,54 @@
+{
+ "name": "profile-switch-load",
+ "kind": "tracelog",
+ "started": "2026-12-13T22:43:31Z",
+ "rounds": 4,
+ "system": "Darwin arm64",
+ "load_average": [
+  5.7,
+  5.3
+ ],
+ "startup": {
+  "rows": [],
+  "runs": 20,
+  "command": [
+   "providers"
+  ]
+ },
+ "load": {
+  "caps": [
+   200
+  ],
+  "requests": 300,
+  "rate": 0,
+  "log_level": "trace",
+  "poll_ms": 10
+ },
+ "arms": {
+  "v4": {
+   "binary": "zeroclaw",
+   "sha256": "75516abb1561b81c401af2b9f2fc368ccdc209250ba84d328fcd71726e16843b",
+   "version": "zeroclaw 0.9.0 (v0.9.0-533-gdf0243849a)",
+   "description": "Upstream control at df0243849a"
+  },
+  "v4_live": {
+   "binary": "zeroclaw",
+   "sha256": "35a9db8c0d6039eef1159ff12509cf6ad16371c24d87416a3429e2a4eb65eed4",
+   "version": "zeroclaw 0.9.0 (v0.9.0-534-g2554afd18f)",
+   "description": "V4 direct switch on df0243849a"
+  },
+  "v5": {
+   "binary": "zeroclaw",
+   "sha256": "41d5ffb08f5d07823f853d5a74a8e32b8bb830a8e1d51d93f5ef4cb3fed5b6cc",
+   "version": "zeroclaw 0.9.0 (v0.9.0-539-gdb50b7e45b)",
+   "description": "V5 registry at db50b7e45b"
+  },
+  "v5_live": {
+   "binary": "zeroclaw",
+   "sha256": "562d33158a95fc5da95b28727d50513357bd2b74b2e4457f4d0e49654b74c5d8",
+   "version": "zeroclaw 0.9.0 (v0.9.0-541-g21d75e1505)",
+   "description": "V5 live switch at 21d75e1505"
+  }
+ },
+ "finished": "2026-12-13T22:44:35Z"
+}

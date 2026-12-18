@@ -11,6 +11,8 @@ are UTC.
 | [2026-12-builtin-guide](2026-12-builtin-guide/) | 2026-12-09 | Does the built-in `zeroclaw-docs` guide help shell-only agents? |
 | [2026-12-guide-rewrite](2026-12-guide-rewrite/) | 2026-12-10 and 11 | Does a rewritten guide fix what the first test found, and does the guide help once a shell-tool bug is worked around? |
 | [2026-12-trace-log](2026-12-trace-log/) | 2026-12-10 | What does the runtime trace log cost? No model involved. |
+| [V4 and V5 live switching](v4-v5/) | 2026-12-13 UTC | Do live model changes need the registry, and what do size, memory and timings show? |
+| [V4 live checks](v4-live-checks/) | 2026-12-15 | How much do policy, peer, route and listener checks cost during reads and edits? |
 | [V4 listener lifecycle](v4-listener-lifecycle/) | 2026-12-16 | Can one bot start and stop with other polls, agent streams and approvals still active? |
 
 ## Decisions
@@ -62,6 +64,61 @@ and aren't in this repository.
 | 2026-12-11 00:58 | `guidefix-qwen-20261211T005846Z` | Qwen3.8-27B | `inline`, `none`, `on_demand` | 4 × 3 | 36 | [Guide rewrite](2026-12-guide-rewrite/), shell-tool bug worked around |
 
 The "4 × 3" sessions ran only the ZeroClaw tasks, t6 to t9.
+
+### Model switch sessions
+
+All times below are UTC on December 13, 2026. These local runs use the [V4 and V5 study](v4-v5/)'s arm names.
+The pilots were for fixture validation and are excluded from the reported measurements.
+
+| Started | Session | Arms or cases | Runs | Evidence or exclusion |
+| --- | --- | --- | ---: | --- |
+| 21:27 | dry | 3 layouts × 3 model counts | 9 | Debug builds, storage only |
+| 21:28 | dry2 | Same | 9 | Debug storage repeat |
+| 21:28 | dry3 | Same | 9 | Debug storage repeat |
+| 21:34 | dry1 | Mixed builds | 0 complete | Fixture expected a stream from a non-streaming request |
+| 21:34 | dry2 | source | 0 complete | Confirmed wire mismatch |
+| 21:35 | dry3 | Mixed builds | 0 complete | Probe confused prompt and status request IDs |
+| 21:36 | dry4 | Four main arms, shared, source | 6 | Mixed debug and release binaries |
+| 21:36 | profile-length | shared, v4_live, v4 | 3 | Prompt history check on mixed binaries |
+| 21:38 | trace-smoke-20261213T213827Z | v4, v5_live | 4 | Validate startup and load on mixed binaries |
+| 21:38 | smoke-final | Four main arms, shared, source | 6 | Layout and socket instrumentation check |
+| 21:43 | pilot-release-v4 | v4, v4_live, v4_repeat | 3 | Concurrent compilation |
+| 21:53 | file-sizes | 3 layouts × 3 model counts | 9 | Release storage check before timing |
+| 21:54 | pilot-timeouts | v4, v5 | 2 | All settings under the stream idle floor |
+| 21:54 | pilot-stream-policy | v4, v5 | 2 | Verify different stream policies |
+| 22:00 | pilot-matched | Four main arms and shared | 5 | Concurrent compilation, idle socket reset at teardown |
+| 22:05 | pilot-source | source | 1 | Contributor smoke test during compilation |
+| 22:13 | pilot-transport | transport | 1 | Verify pre-registry layout |
+| 22:18 | pilot-pair | proto, transport | 2 | Concurrent compilation |
+| 22:25 | smoke-base | source_base | 1 | Last binary smoke test |
+| 22:25 | aa | v4, v4_repeat | 8 | [Initial repeatability check](v4-v5/data/aa.jsonl) during cooldown |
+| 22:28 | turns | All ten arms × 10 rounds | 100 | [Main request and switch timings](v4-v5/data/turns.jsonl) |
+| 22:38 | timeouts | Six arms × 6 rounds | 36 | [Different timeouts](v4-v5/data/timeouts.jsonl) |
+| 22:42 | profiles | 9 config cases × 21 reads | 189 | [Storage and read times](v4-v5/data/profiles.json) |
+| 22:42 | profile-switch-cli-20261213T224248Z | Nine arms × 2 log sizes × 9 rounds | 162 | [CLI start, 12 measured calls per run](v4-v5/data/startup/summary.md) |
+| 22:43 | profile-switch-load-20261213T224331Z | Four arms × 4 rounds | 16 | [300 local health requests per run](v4-v5/data/load/summary.md) |
+| 22:49 | memory | Four arms × 4 rounds | 16 | [500 edits per daemon](v4-v5/data/memory.jsonl) |
+| 22:53 | timeouts-live | Both live builds × 4 rounds | 8 | [Different timeouts on the live builds](v4-v5/data/timeouts-live.jsonl) |
+| 23:00 | memory-writes | V4 and V4 live × 4 rounds | 8 | [500 edits without further prompts](v4-v5/data/memory-writes.jsonl) |
+| 23:02 | memory-turns | V4 and V4 live × 4 rounds | 8 | [21 pairs of turns without edits](v4-v5/data/memory-turns.jsonl) |
+
+### V4 live checks
+
+These model-free sessions use local Rust executables. The raw JSONL files contain the measurement traces. No conversations or service credentials are involved.
+
+| Started UTC | Session | Processes | Result |
+| --- | --- | ---: | --- |
+| 2026-12-15 18:47 | Stock fixture smoke | 3 | Superseded by paired measurements |
+| 2026-12-15 18:51 | Experimental fixture smoke | 3 | Superseded by paired measurements |
+| 2026-12-15 18:51 | Release checks | 108 measured | [Paired measures](v4-live-checks/data/summary.md) |
+| 2026-12-15 18:53 | Listener ownership | 108 measured | [Tokio simulation](v4-live-checks/listener-data/summary.md) |
+| 2026-12-15 18:59 | Initial concurrency smoke | 1 | Verified the two-lock reader |
+| 2026-12-15 19:00 | Two-lock concurrency pilot | 72 | Superseded by simultaneous comparison including a sibling alias |
+| 2026-12-15 19:05 | Single publication smoke and pilot | 1 + 192 | Superseded by the final run including short guard lifetimes |
+| 2026-12-15 19:09 | Concurrent checks and publication | 300 | [Five arms](v4-live-checks/race-data/summary.md) |
+| 2026-12-16 03:30–03:42 | Daemon harness smoke tests | 6 | Debug runs checked listeners, sessions, concurrent turns and file observation. Excluded from release timings. |
+| 2026-12-16 03:34 | Requested heap at 1, 16 and 64 agents and aliases | 72 | [Paired allocation differences](v4-live-checks/heap-data/summary.md) |
+| 2026-12-16 03:42 | Combined draft release daemon | 30 | [Process resources](v4-live-checks/daemon-data/summary.md) |
 
 ### V4 listener lifecycle
 

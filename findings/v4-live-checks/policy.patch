@@ -1,0 +1,84 @@
+--- a/crates/zeroclaw-config/src/policy.rs
++++ b/crates/zeroclaw-config/src/policy.rs
+@@ -562,6 +562,10 @@
+ }
+
+ fn path_contains(parent: &Path, child: &Path) -> bool {
++    // An identical path already satisfies the lexical branch below.
++    if parent.as_os_str() == child.as_os_str() {
++        return true;
++    }
+     let canonical_parent = parent
+         .canonicalize()
+         .unwrap_or_else(|_| parent.to_path_buf());
+@@ -6131,7 +6135,14 @@
+                 return Err(EscalationViolation::WriteOnlyRootNotInParent { path: root.clone() });
+             }
+         }
+-        for cmd in &self.allowed_commands {
++        for (index, cmd) in self.allowed_commands.iter().enumerate() {
++            if parent
++                .allowed_commands
++                .get(index)
++                .is_some_and(|p| command_allowlist_entries_equivalent(p, cmd))
++            {
++                continue;
++            }
+             if !parent
+                 .allowed_commands
+                 .iter()
+@@ -6149,8 +6160,10 @@
+         // Forbidden paths run the OPPOSITE direction from allowlists:
+         // the parent's forbidden set must be a subset of the child's,
+         // i.e. the child cannot drop a parent's forbidden entry.
+-        for parent_forbidden in &parent.forbidden_paths {
+-            if !self.forbidden_paths.iter().any(|c| c == parent_forbidden) {
++        for (index, parent_forbidden) in parent.forbidden_paths.iter().enumerate() {
++            if self.forbidden_paths.get(index) != Some(parent_forbidden)
++                && !self.forbidden_paths.iter().any(|c| c == parent_forbidden)
++            {
+                 return Err(EscalationViolation::ForbiddenPathDroppedByChild {
+                     path: parent_forbidden.clone(),
+                 });
+--- a/crates/zeroclaw-config/src/policy/dispatch.rs
++++ b/crates/zeroclaw-config/src/policy/dispatch.rs
+@@ -415,20 +415,30 @@
+     fn restrict(&mut self, commands: &[String], forbidden: &[String]) {
+         // Copy on change only. Cloning SecurityPolicy shares the tracker's
+         // existing buckets, including outstanding reservations.
+-        let retained = |entry: &String| {
+-            commands
+-                .iter()
+-                .any(|other| command_allowlist_entries_equivalent(entry, other))
++        // Give each pass its own position counter. Preserve the real
++        // equivalence predicate even for textually identical entries.
++        let retained = || {
++            let mut index = 0;
++            move |entry: &String| {
++                let at_index = commands.get(index);
++                index += 1;
++                at_index.is_some_and(|other| command_allowlist_entries_equivalent(entry, other))
++                    || commands
++                        .iter()
++                        .any(|other| command_allowlist_entries_equivalent(entry, other))
++            }
+         };
+         if commands != self.effective.allowed_commands
+-            && !self.effective.allowed_commands.iter().all(retained)
++            && !self.effective.allowed_commands.iter().all(retained())
+         {
+             Arc::make_mut(&mut self.effective)
+                 .allowed_commands
+-                .retain(retained);
+-        }
+-        for path in forbidden {
+-            if !self.effective.forbidden_paths.contains(path) {
++                .retain(retained());
++        }
++        for (index, path) in forbidden.iter().enumerate() {
++            if self.effective.forbidden_paths.get(index) != Some(path)
++                && !self.effective.forbidden_paths.contains(path)
++            {
+                 Arc::make_mut(&mut self.effective)
+                     .forbidden_paths
+                     .push(path.clone());

@@ -1,0 +1,29 @@
+# Same V4 input, 300 local requests at the default trace cap.
+[run]
+name = "profile-switch-load"
+rounds = 4
+schema_version = 4
+
+[startup]
+rows = []
+
+[load]
+caps = [200]
+requests = 300
+rate = 0
+
+[arms.v4]
+binary = "../../../bin/v4/zeroclaw"
+description = "Upstream control at df0243849a"
+
+[arms.v4_live]
+binary = "../../../bin/v4_live/zeroclaw"
+description = "V4 direct switch on df0243849a"
+
+[arms.v5]
+binary = "../../../bin/v5/zeroclaw"
+description = "V5 registry at db50b7e45b"
+
+[arms.v5_live]
+binary = "../../../bin/v5_live/zeroclaw"
+description = "V5 live switch at 21d75e1505"
