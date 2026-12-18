@@ -1,0 +1,42 @@
+round task mode verdict calls first_prompt prompt_tokens completion secs
+1 t1_bugfix all PASS 11 14453 171401 1955 53
+1 t1_bugfix shell PASS 21 2659 107066 3486 70
+1 t1_bugfix shell_noguide PASS 18 1166 72274 3990 75
+1 t2_implement all PASS 14 14445 275474 6817 146
+1 t2_implement shell PASS 21 2651 261761 17262 384
+1 t2_implement shell_noguide PASS 27 1158 435781 25054 548
+1 t3_data all PASS 4 14465 58734 366 22
+1 t3_data shell PASS 13 2671 48083 1351 149
+1 t3_data shell_noguide PASS 22 1178 90880 4656 88
+1 t4_rename all PASS 12 14461 201761 2961 73
+1 t4_rename shell PASS 34 2667 231352 6594 157
+1 t4_rename shell_noguide PASS 33 1174 281834 13540 267
+1 t5_git all PASS 12 14469 196496 3304 83
+1 t5_git shell FAIL 41 2675 461821 15137 321
+1 t5_git shell_noguide PASS 37 1182 252517 8517 259
+1 t6_zeroclaw all PASS 20 14471 529091 6032 163
+1 t6_zeroclaw shell PASS 17 2677 217035 3999 94
+1 t6_zeroclaw shell_noguide FAIL 41 1184 453503 9432 263
+2 t1_bugfix all PASS 12 14453 185373 1265 38
+2 t1_bugfix shell PASS 29 2659 184187 5891 119
+2 t1_bugfix shell_noguide PASS 9 1166 20263 1349 23
+2 t2_implement all PASS 14 14445 258009 5320 103
+2 t2_implement shell PASS 29 2651 363232 14947 375
+2 t2_implement shell_noguide PASS 30 1158 267239 12197 216
+2 t3_data all PASS 4 14465 73619 570 28
+2 t3_data shell PASS 19 2671 83844 2991 60
+2 t3_data shell_noguide PASS 10 1178 22026 1229 23
+2 t4_rename all PASS 21 14461 360874 4135 91
+2 t4_rename shell PASS 33 2667 214185 5548 118
+2 t4_rename shell_noguide PASS 25 1174 204975 9661 180
+2 t5_git all PASS 22 14469 389485 3752 93
+2 t5_git shell PASS 26 2675 185161 6765 176
+2 t5_git shell_noguide PASS 21 1182 87127 4349 79
+2 t6_zeroclaw all PASS 13 14471 296234 1867 62
+2 t6_zeroclaw shell PASS 29 2677 410400 4861 111
+2 t6_zeroclaw shell_noguide PASS 29 1184 277380 6592 137
+
+mode runs pass avg_calls avg_first_prompt avg_prompt_tokens avg_completion avg_secs
+all 12 12 13.2 14461 249713 3195 80
+shell 12 11 26.0 2667 230677 7403 178
+shell_noguide 12 11 25.2 1174 205483 8380 180

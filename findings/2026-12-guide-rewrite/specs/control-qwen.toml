@@ -1,0 +1,36 @@
+# Control: master's guide against the rewrite, same binary otherwise (#13218's --path fix in both). Local Qwen3.8-27B (llama-qwen38 on :8083).
+[run]
+name = "guidectl-qwen"
+tasks = ["t6_zeroclaw", "t7_zc_rate", "t8_zc_tools", "t9_zc_history"]
+rounds = 3
+timeout_secs = 1200
+seed = 1
+
+[model]
+provider_ref = "llamacpp.bench"
+upstream = "127.0.0.1:8083"
+provider_toml = '''
+[providers.models.llamacpp.bench]
+uri = "{relay_url}/v1"
+model = "qwen3.8-27b"
+api_key = "not-a-secret"
+context_window = 262144
+'''
+
+# Binaries: master 64888dc55d + #13151 + #13203 (built-in skills off by default)
+# + #13218 (config schema --path fragment). `old_text` stops there, so it carries master's
+# guide; `new_text` adds the guide rewrite (0f6bebc192). Only the guide's text differs.
+
+# Shell only with master's guide inlined in every request.
+[arms.old_text]
+binary = "../../../bin/zeroclaw-guide2-oldtext"
+description = 'allowed_tools = ["shell"], builtin_skills = true: master guide inlined, --path fixed'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = true }
+
+# Shell only with the rewritten guide inlined in every request.
+[arms.new_text]
+binary = "../../../bin/zeroclaw-guide2"
+description = 'allowed_tools = ["shell"], builtin_skills = true: rewritten guide inlined'
+risk_profile = { allowed_tools = ["shell"] }
+runtime_profile = { builtin_skills = true }

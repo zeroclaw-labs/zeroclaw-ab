@@ -43,6 +43,14 @@ Two specs, three rounds each, with the arm order rotating
 - [`specs/burst.toml`](specs/burst.toml): a daemon at the default cap receiving 4,000
   requests back to back.
 
+In the burst spec each arm went first once in each measurement. In the paced spec the order
+of the arms changed from one measurement to the next but was the same in all three rounds:
+zcab then moved the first arm on once per measurement, and the paced spec's six measurements
+divide evenly among three arms. For example, `pr13199` went first in every load run at cap
+200 and `master` in every start-up run with 20,000 rows. Anything that favours the arm that
+runs first was therefore not averaged out in the paced figures. zcab has moved the first
+arm on from round to round as well since then.
+
 The daemon runs at `--log-level trace`, where one `/health` request produces about four
 trace rows. That is far more log traffic per request than a default install produces; it
 is there to load the writer.
