@@ -1,0 +1,48 @@
+# Same V4 input on every build, including those that accept V5.
+[run]
+name = "profile-switch-cli"
+rounds = 9
+schema_version = 4
+
+[startup]
+rows = [0, 200]
+runs = 12
+
+[load]
+caps = []
+
+[arms.v4]
+binary = "../../../bin/v4/zeroclaw"
+description = "Upstream control at df0243849a"
+
+[arms.v4_live]
+binary = "../../../bin/v4_live/zeroclaw"
+description = "V4 direct switch on df0243849a"
+
+[arms.v5]
+binary = "../../../bin/v5/zeroclaw"
+description = "V5 registry at db50b7e45b"
+
+[arms.v5_live]
+binary = "../../../bin/v5_live/zeroclaw"
+description = "V5 live switch at 21d75e1505"
+
+[arms.source_base]
+binary = "../../../bin/source_base/zeroclaw"
+description = "Original series merge base at 4b3e1d8466"
+
+[arms.proto]
+binary = "../../../bin/proto/zeroclaw"
+description = "Cumulative through PR 12455"
+
+[arms.transport]
+binary = "../../../bin/transport/zeroclaw"
+description = "Cumulative through PR 12456"
+
+[arms.source]
+binary = "../../../bin/source/zeroclaw"
+description = "Original stack at aa57c766f8"
+
+[arms.v4_repeat]
+binary = "../../../bin/v4/zeroclaw"
+description = "Repeat of exact V4 control"

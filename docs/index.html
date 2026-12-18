@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZeroClaw benchmarks</title><style>
+:root{color-scheme:light;--ink:#132f35;--accent:#00675e;--muted:#435e62;--line:#d5e1df}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:#f4f7f6}
+main,nav,.hero,footer{width:min(1100px,92vw);margin:auto}
+header{background:var(--ink);color:#fff}
+nav,footer,#filters:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem}
+nav{padding:1.2rem 0;border-bottom:1px solid #426067}
+.brand{font-weight:800;letter-spacing:.09em;margin-right:auto}
+.brand span{color:#ffa58d}
+a{color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:.08em}
+a:hover{text-decoration-thickness:.15em}
+nav a,.hero a{color:#aee8d6}
+.hero{padding:2.2rem 0 2.6rem}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.035em}
+h1{font-size:clamp(2.2rem,5vw,4rem)}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.4rem}
+.hero p{color:#d3e2e3;max-width:65ch;margin-top:.85rem}
+section{margin:2.4rem 0}
+.eyebrow{color:var(--accent);font-size:.78rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.45rem}
+.intro,article p,details p{color:var(--muted);max-width:74ch;margin-top:.75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,425px),1fr));gap:1rem;margin-top:1.2rem}
+article,details,.empty{background:white;border:1px solid var(--line);border-radius:12px;padding:1.35rem}
+article{display:flex;flex-direction:column}
+article a{margin-top:auto;align-self:start;font-weight:600}
+.empty{margin-top:1rem;border-left:4px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:1.3rem 0;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);text-align:right;padding:.52rem .26rem;overflow-wrap:anywhere}
+th:first-child{text-align:left}
+thead{color:var(--muted);background:#eef6f2}
+td:last-child{color:var(--accent);font-weight:650}
+details{margin:.6rem 0;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:650}
+time{font-size:.85rem;color:var(--muted);font-weight:400;margin-left:.7rem}
+#filters{margin:1rem 0}
+select{font:inherit;padding:.25em .6em;background:white;border:1px solid var(--muted);border-radius:6px}
+footer{border-top:1px solid var(--line);padding:1.6rem 0 2.6rem}
+@media(max-width:550px){
+  article,details,.empty{padding:1rem .72rem}
+  nav{gap:.75rem;font-size:.9rem}
+  table{font-size:.81rem}
+  td,th{padding:.55rem .15rem}
+  time{display:block;margin:0}
+  details table{table-layout:fixed}
+  details th:first-child{width:42%}
+}
+</style></head>
+<body><header><nav><div class="brand"><span>◈</span> ZEROCLAW</div>
+<a href="#hosted">Hosted runs</a><a href="#local">Local studies</a></nav>
+<div class="hero"><h1>ZeroClaw benchmarks</h1>
+<p>What happens to latency, memory and running agents when a configuration changes?
+Follow <a href="https://github.com/zeroclaw-labs/zeroclaw/issues/13258">the V4 review</a> and explore the measurements.</p></div>
+</header><main>
+<section id="hosted"><p class="eyebrow">GitHub Actions · 0 archived</p>
+<h2>Hosted run history</h2>
+<p class="empty">No hosted runs archived yet.
+<a href="https://github.com/zeroclaw-labs/zeroclaw/actions/workflows/benchmark.yml">View the benchmark workflow ↗</a></p>
+</section>
+
+<section id="local">
+<p class="eyebrow">Local studies · December 2026</p>
+<h2>Live configuration on Apple M2 Pro</h2>
+<p class="intro">Release builds on macOS with simulated providers and bots. Compare values within
+each study. These medians describe one machine and exclude public network latency.</p>
+<div class="grid">
+<article><h3>Switching a model mid-turn</h3>
+<p>CLI time ends at save or refusal. Both live builds used the new model on the next turn.
+The controls returned busy. MiB measures executable size.</p>
+<table><thead><tr><th scope="col">Build</th><th scope="col">Switched</th><th scope="col">CLI ms</th><th scope="col">MiB</th></tr></thead><tbody><tr><th scope="row">V4 control</th><td>0/10</td><td>3,029.6</td><td>26.574</td></tr><tr><th scope="row">V4 live</th><td>10/10</td><td>50.8</td><td>26.590</td></tr><tr><th scope="row">V5 registry</th><td>0/10</td><td>3,031.6</td><td>26.956</td></tr><tr><th scope="row">V5 live</th><td>10/10</td><td>51.7</td><td>26.956</td></tr></tbody></table>
+<a href="https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/findings/v4-v5">Model trials and build details ↗</a></article>
+<article><h3>Starting and stopping a bot</h3>
+<p>216 edits with 1,458 agent turns held open. The fixture timed the first live poll or observed socket closure.</p><table><thead><tr><th scope="col">Transition</th><th scope="col">Edits</th><th scope="col">Median ms</th></tr></thead><tbody><tr><th scope="row">First bot</th><td>9</td><td>419.8</td></tr><tr><th scope="row">Other starts</th><td>99</td><td>168.8</td></tr><tr><th scope="row">Stop</th><td>108</td><td>39.8</td></tr></tbody></table>
+<a href="https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/findings/v4-listener-lifecycle/results/rpc">Listener timelines and trials ↗</a></article>
+<article><h3>Scaling with one bot</h3>
+<p>Physical memory and file descriptors during streaming, plus idle CPU as a share of one core.
+Each row covers three fresh processes.</p>
+<table><thead><tr><th scope="col">Agents</th><th scope="col">MiB</th><th scope="col">Idle CPU</th><th scope="col">Open FDs</th></tr></thead><tbody><tr><th scope="row">1</th><td>20.7</td><td>0.134%</td><td>44</td></tr><tr><th scope="row">16</th><td>67.3</td><td>0.128%</td><td>179</td></tr><tr><th scope="row">64</th><td>262.6</td><td>0.129%</td><td>611</td></tr></tbody></table>
+<a href="https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/findings/v4-live-checks/daemon-data">Full resource matrix ↗</a></article>
+<article><h3>Checking tool permissions</h3>
+<p>Isolated admission costs per operation, measured as the median of process medians.
+The prototype is experimental. Both paths check policy.</p>
+<table><thead><tr><th scope="col">List size</th><th scope="col">Stock µs</th><th scope="col">Prototype µs</th></tr></thead><tbody><tr><th scope="row">1</th><td>45.78</td><td>16.58</td></tr><tr><th scope="row">16</th><td>71.70</td><td>20.51</td></tr><tr><th scope="row">64</th><td>432.75</td><td>32.20</td></tr></tbody></table>
+<a href="https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/findings/v4-live-checks/data">Permission probes and uncertainty ↗</a></article>
+</div>
+</section>
+</main><footer><a href="https://github.com/zeroclaw-labs/zeroclaw-ab">Benchmark repository ↗</a>
+<a href="https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/findings">All studies ↗</a><a href="https://github.com/zeroclaw-labs/zeroclaw">ZeroClaw source ↗</a></footer>
+</body></html>

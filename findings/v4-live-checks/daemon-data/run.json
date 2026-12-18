@@ -1,0 +1,23 @@
+{
+  "binary_sha256": "7617a1beec9c0e837e61399c357fa43d6511331b9db946115d50b2176c53f4af",
+  "cpu": "Apple M2 Pro",
+  "cpu_unit_ns": 41.666666666666664,
+  "daemon_binary_bytes": 28451376,
+  "end": "2026-12-16T03:46:59+00:00",
+  "fixture_seed": 13258,
+  "load_end": [
+    1.7392578125,
+    2.34228515625,
+    2.6376953125
+  ],
+  "load_start": [
+    3.38671875,
+    3.16845703125,
+    2.96240234375
+  ],
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "rounds": 3,
+  "seconds": 2.0,
+  "start": "2026-12-16T03:42:42+00:00"
+}

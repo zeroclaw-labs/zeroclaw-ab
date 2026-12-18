@@ -1,0 +1,47 @@
+{
+  "cargo_lock_sha256": "1375ec57c4946993c23a610d8fc0666625b12fd010be9d5b6fd21c539a0cd903",
+  "command": [
+    "cargo",
+    "+1.98.0",
+    "build",
+    "--profile",
+    "release",
+    "--locked",
+    "-j",
+    "6",
+    "-p",
+    "zeroclaw-config",
+    "--bin",
+    "zc_contention"
+  ],
+  "cpu": "Apple M2 Pro",
+  "end": "2026-12-15T19:09:25+00:00",
+  "incremental": false,
+  "inputs": {
+    "contention.rs": "215f479c9919a5014997bf55e72bcf61950a3c2762706976a68064a54ddb511e",
+    "pair.patch": "bcbd01120fdbe280a18c054c3b15f1e2ceadf8dbcb77b6eb8448fa66a8a5fe31",
+    "policy.patch": "2248774b0ea3053a211e1d33b97343e3d7bf492e8e528c9b1e0f1bd285cb2947"
+  },
+  "load_end": [
+    9.80615234375,
+    7.9560546875,
+    7.984375
+  ],
+  "load_start": [
+    8.76806640625,
+    7.69921875,
+    7.89599609375
+  ],
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "programs": {
+    "contention": {
+      "bytes": 503472,
+      "sha256": "a51f429c657a03018d8b6576f23dfc6a7840f103c9680daaed1777b381d892d2"
+    }
+  },
+  "rounds": 30,
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: aarch64-apple-darwin\nrelease: 1.98.0\nLLVM version: 22.1.8",
+  "seed": 13258,
+  "start": "2026-12-15T19:09:19+00:00",
+  "tree": "6a68c9d44f697c876998ee55af2861952d519a72"
+}

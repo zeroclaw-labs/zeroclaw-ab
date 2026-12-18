@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroClaw · Switching an agent’s model · V4 and V5</title>
+<style>
+:root{--ink:#132e3b;--muted:#425e6a;--rule:#ccd9dc;--paper:#f4f7f7;--a:#245aa1;--b:#00705c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.52 system-ui,sans-serif;
+     font-variant-numeric:tabular-nums}
+main{width:min(100% - 2rem,68rem);margin:auto;padding:1.4rem 0 3rem}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+       border-bottom:1px solid var(--rule);padding-bottom:1rem;font-weight:650;font-size:.88rem}
+header span{display:flex;align-items:center;gap:.6rem}
+header span:before{content:"";width:1.5rem;height:.33rem;background:var(--a);
+                   box-shadow:.35rem .5rem var(--b);margin:-.5rem .3rem 0 0}
+a{color:var(--a);text-underline-offset:.19em}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.17;margin:0}
+h1{font-size:clamp(2rem,5vw,3.35rem);margin-top:1.5rem}
+h2{font-size:1.6rem}
+h3{font-size:1.21rem;margin-top:1.7rem}
+p{color:var(--muted);margin:.4rem 0 .85rem;max-width:91ch}
+code{font:600 .95em ui-monospace,monospace}
+fieldset{padding:0;min-width:0;border:none;margin:1.55rem 0 0}
+legend{padding:0;font-size:.89rem;font-weight:680;margin-bottom:.48rem}
+input{position:absolute;clip-path:inset(50%);height:1px;width:1px}
+label{display:inline-block;cursor:pointer;font-size:.89rem;font-weight:550;border:1px solid var(--rule);
+      border-radius:1.7rem;background:white;padding:.45rem .82rem;margin:0 .15rem .45rem 0}
+label:hover{border-color:var(--ink)}
+input:checked + label{background:var(--ink);border-color:var(--ink);color:white}
+:focus-visible,input:focus-visible + label{outline:3px solid #946700;outline-offset:2px}
+section{background:white;border:1px solid var(--rule);border-radius:1rem;
+        padding:clamp(1rem,3vw,2rem);margin:.8rem 0 1.3rem}
+.panel{display:none}
+.A{--color:var(--a);color:var(--a)}
+.B{--color:var(--b);color:var(--b)}
+.held,.figures{display:grid;gap:.8rem}
+.held{grid-template-columns:repeat(2,1fr);margin:1.2rem 0 .75rem}
+.held>div{border-left:3px solid var(--color);padding-left:.85rem}
+.held strong{display:block;color:var(--ink);font-size:.95rem}
+.key{font-weight:750;display:inline-block;margin-right:.4rem}
+small{color:var(--muted);display:block;margin:.16rem 0 .28rem}
+.figures{grid-template-columns:repeat(4,1fr);margin:1.25rem 0 .8rem}
+figure{background:var(--paper);margin:0;padding:1rem;border-radius:.6rem}
+figcaption{font-size:.89rem;font-weight:650;line-height:1.3;margin-bottom:.7rem}
+.row{display:grid;align-items:center;grid-template-columns:1ch 1fr 11ch;gap:.52rem;
+     margin:.3rem 0;font-size:.85rem}
+.row>span{text-align:right;white-space:nowrap}
+i{display:block;background:#e0e9e9}
+i span{display:block;height:.6rem;background:var(--color)}
+.diff{border-top:1px solid var(--rule);margin-top:.73rem;padding-top:.57rem;font-size:.85rem;
+      display:flex;justify-content:space-between;gap:.3rem;flex-wrap:wrap}
+.note,footer{font-size:.88rem;color:var(--muted)}
+.note:last-child{margin-bottom:0}
+.scroll{overflow:auto}
+.history{display:block;width:100%;min-width:37rem;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.91rem}
+th,td{font-weight:450;text-align:right;padding:.62rem .7rem;white-space:nowrap}
+thead th{font-weight:650;background:var(--paper)}
+th:first-child,th[scope=row]{text-align:left}
+.profiles th:nth-child(2){text-align:left}
+tbody tr{border-bottom:1px solid #e3ebec}
+tbody tr:hover{background:#f6f9fb}
+tbody + tbody{border-top:2px solid var(--rule)}
+tbody th[scope=rowgroup]{background:var(--paper);font-size:1.05rem;font-weight:700}
+footer{overflow-wrap:anywhere}
+@media(max-width:64rem){.figures{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:38rem){
+  main{width:min(100% - 1.4rem,68rem)}
+  .figures,.held{grid-template-columns:1fr}
+  label{font-size:.85rem;padding:.42rem .65rem}
+  td,th{padding:.5rem;font-size:.86rem}
+  .scroll{border-right:1px solid var(--rule)}
+}
+@media print{
+  body{background:white;font-size:10pt}
+  main{width:100%;padding:0}
+  label,input,legend{display:none}
+  section{padding:0;border:none}
+  .figures{grid-template-columns:repeat(2,1fr)}
+  h2,h3,thead{break-after:avoid}
+  .held,.figures,tr,.profiles{break-inside:avoid}
+  .scroll{overflow:visible}
+  td,th{padding:.3rem;font-size:9pt}
+  figure{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#opt0:checked ~ #panel0{display:block}#opt1:checked ~ #panel1{display:block}#opt2:checked ~ #panel2{display:block}#opt3:checked ~ #panel3{display:block}#opt4:checked ~ #panel4{display:block}#opt5:checked ~ #panel5{display:block}#opt6:checked ~ #panel6{display:block}</style>
+</head>
+<body><main>
+<header><span>ZeroClaw / Local benchmark</span><a href="README.md">Methods, caveats and sources</a></header>
+<h1>Switching an agent’s model</h1>
+<p><strong>V4 can save a new default while Research is streaming.</strong> The current turn
+finishes on the old model. The next uses the new one. Baseline V4 refuses the same edit.
+V5 provides optional sharing across model profiles.</p>
+<p>Each main case ran 10 times. Each run used two warmup edits, then
+24 timed writes. After each write, Research took one turn
+and Support took another. A local server simulated OpenAI Responses over loopback.</p>
+<fieldset><legend>Choose a comparison</legend>
+<input type="radio" name="pair" id="opt0" aria-controls="panel0" checked><label for="opt0">Matched V4 vs V5</label><input type="radio" name="pair" id="opt1" aria-controls="panel1"><label for="opt1">Registry integration</label><input type="radio" name="pair" id="opt2" aria-controls="panel2"><label for="opt2">Live handoff</label><input type="radio" name="pair" id="opt3" aria-controls="panel3"><label for="opt3">Explicit sharing</label><input type="radio" name="pair" id="opt4" aria-controls="panel4"><label for="opt4">Contributor series</label><input type="radio" name="pair" id="opt5" aria-controls="panel5"><label for="opt5">Transport</label><input type="radio" name="pair" id="opt6" aria-controls="panel6"><label for="opt6">A/A control</label>
+
+    <section id="panel0" class="panel" aria-labelledby="pair0">
+    <h2 id="pair0">Matched V4 vs V5</h2><p>Both builds switch between turns using different implementations. V5 migrates the same V4 input before timing starts.</p>
+    <div class="held"><div class="A"><span class="key">A</span> <code>v4_live</code><small>Schema 4 · 0 registry entries</small><strong>Accepted → new model next turn</strong><small>TCP sockets · 1 total / 1 across models, 2 total / 2 across models</small></div><div class="B"><span class="key">B</span> <code>v5_live</code><small>Schema 5 · 3 registry entries</small><strong>Accepted → new model next turn</strong><small>TCP sockets · 1 total / 1 across models</small></div></div>
+    <p class="note">A separate CLI edit ran while the Research reply was held open. The current turn
+    finished on the old model. Support answered after the CLI exited and before Research finished.
+    The CLI time measures the save or refusal. Adoption was checked separately after the turn.
+    Only matching edit outcomes have a timing comparison.
+    Socket counts cover steady requests and show each distinct combination seen across runs.</p>
+    <div class="figures"><figure><figcaption>Steady edit · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:92.76256%"></span></i><span>26.185 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>28.228 ms</span></div><div class="diff">B − A <strong>+2.043 ms</strong></div></figure><figure><figcaption>Support first chunk · p95</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:85.69290%"></span></i><span>2.347 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>2.739 ms</span></div><div class="diff">B − A <strong>+0.392 ms</strong></div></figure><figure><figcaption>Loaded RSS · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:96.02437%"></span></i><span>45.664 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>47.555 MiB</span></div><div class="diff">B − A <strong>+1.891 MiB</strong></div></figure><figure><figcaption>Stripped binary</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:98.64072%"></span></i><span>26.590 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>26.956 MiB</span></div><div class="diff">B − A <strong>+384,208 bytes</strong></div></figure></div>
+    <p class="note">Each pair of bars starts at zero and uses its own scale. B − A compares the values above
+    before rounding. The support p95 pools 240 steady turns per case.</p>
+    <h3>Daemon and turn timings</h3>
+    <p>Readiness includes launch and two <code>initialize</code> RPCs. Memory is a resident set snapshot.
+    A and B show medians across runs, using each run’s median for repeated operations.</p>
+    <div class="scroll" role="region" aria-label="Paired measurements" tabindex="0">
+    <table aria-label="Daemon and turn measurements"><thead><tr>
+    <th>Metric</th><th class="A">A</th><th class="B">B</th><th>Paired B − A</th>
+    <th>95% interval</th></tr></thead><tbody><tr><th scope="row">Daemon ready (ms)</th><td>64.373</td><td>56.853</td><td>−8.662</td><td>−13.754 to +2.425</td></tr><tr><th scope="row">Resident memory at ready (MiB)</th><td>30.430</td><td>31.141</td><td>+0.852</td><td>+0.562 to +0.945</td></tr><tr><th scope="row">Resident memory after turns (MiB)</th><td>45.664</td><td>47.555</td><td>+1.906</td><td>+1.438 to +2.438</td></tr><tr><th scope="row">Steady RPC edit (ms)</th><td>26.185</td><td>28.228</td><td>+1.240</td><td>+0.053 to +2.720</td></tr><tr><th scope="row">Research first chunk (ms)</th><td>2.089</td><td>2.447</td><td>+0.383</td><td>+0.234 to +0.509</td></tr><tr><th scope="row">Support first chunk (ms)</th><td>1.853</td><td>2.242</td><td>+0.391</td><td>+0.287 to +0.483</td></tr><tr><th scope="row">Support first chunk during hold (ms)</th><td>2.821</td><td>3.219</td><td>+0.443</td><td>+0.153 to +0.636</td></tr><tr><th scope="row">Held CLI edit · acceptance (ms)</th><td>50.806</td><td>51.663</td><td>+1.741</td><td>−0.023 to +5.101</td></tr></tbody></table></div>
+    <p class="note">The paired column takes the median after subtracting A from B within each round.
+    It can differ from the gap between the two medians. Intervals use a bootstrap over rounds.</p>
+    <h3>CLI startup</h3>
+    <p>Each <code>zeroclaw providers</code> invocation starts a fresh process on the same historical V4 input.
+    Values are medians of round medians after warming the file cache.</p>
+    <div class="scroll" role="region" aria-label="Command timings" tabindex="0">
+    <table aria-label="CLI startup"><thead><tr><th>Trace log</th><th class="A">A (ms)</th>
+    <th class="B">B (ms)</th><th>B − A (ms)</th></tr></thead><tbody><tr><th scope="row">0 rows · 9 rounds</th><td>17.940</td><td>18.421</td><td>+0.481</td></tr><tr><th scope="row">200 rows · 9 rounds</th><td>18.548</td><td>19.122</td><td>+0.574</td></tr></tbody></table></div>
+    </section>
+    <section id="panel1" class="panel" aria-labelledby="pair1">
+    <h2 id="pair1">Registry integration</h2><p>Compare the V4 baseline with the V5 registry and its migrated configuration. Both refuse a change during a turn.</p>
+    <div class="held"><div class="A"><span class="key">A</span> <code>v4</code><small>Schema 4 · 0 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 1 total / 1 across models, 2 total / 2 across models</small></div><div class="B"><span class="key">B</span> <code>v5</code><small>Schema 5 · 3 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 1 total / 1 across models</small></div></div>
+    <p class="note">A separate CLI edit ran while the Research reply was held open. The current turn
+    finished on the old model. Support answered after the CLI exited and before Research finished.
+    The CLI time measures the save or refusal. Adoption was checked separately after the turn.
+    Only matching edit outcomes have a timing comparison.
+    Socket counts cover steady requests and show each distinct combination seen across runs.</p>
+    <div class="figures"><figure><figcaption>Steady edit · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>27.000 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:98.77296%"></span></i><span>26.669 ms</span></div><div class="diff">B − A <strong>−0.331 ms</strong></div></figure><figure><figcaption>Support first chunk · p95</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:91.44636%"></span></i><span>2.321 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>2.538 ms</span></div><div class="diff">B − A <strong>+0.217 ms</strong></div></figure><figure><figcaption>Loaded RSS · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:94.11171%"></span></i><span>44.453 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>47.234 MiB</span></div><div class="diff">B − A <strong>+2.781 MiB</strong></div></figure><figure><figcaption>Stripped binary</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:98.58197%"></span></i><span>26.574 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>26.956 MiB</span></div><div class="diff">B − A <strong>+400,816 bytes</strong></div></figure></div>
+    <p class="note">Each pair of bars starts at zero and uses its own scale. B − A compares the values above
+    before rounding. The support p95 pools 240 steady turns per case.</p>
+    <h3>Daemon and turn timings</h3>
+    <p>Readiness includes launch and two <code>initialize</code> RPCs. Memory is a resident set snapshot.
+    A and B show medians across runs, using each run’s median for repeated operations.</p>
+    <div class="scroll" role="region" aria-label="Paired measurements" tabindex="0">
+    <table aria-label="Daemon and turn measurements"><thead><tr>
+    <th>Metric</th><th class="A">A</th><th class="B">B</th><th>Paired B − A</th>
+    <th>95% interval</th></tr></thead><tbody><tr><th scope="row">Daemon ready (ms)</th><td>65.916</td><td>57.890</td><td>−8.111</td><td>−10.778 to −5.892</td></tr><tr><th scope="row">Resident memory at ready (MiB)</th><td>30.547</td><td>30.992</td><td>+0.453</td><td>+0.266 to +0.586</td></tr><tr><th scope="row">Resident memory after turns (MiB)</th><td>44.453</td><td>47.234</td><td>+2.859</td><td>+2.609 to +3.047</td></tr><tr><th scope="row">Steady RPC edit (ms)</th><td>27.000</td><td>26.669</td><td>−0.311</td><td>−1.703 to +1.476</td></tr><tr><th scope="row">Research first chunk (ms)</th><td>2.018</td><td>2.338</td><td>+0.324</td><td>+0.083 to +0.430</td></tr><tr><th scope="row">Support first chunk (ms)</th><td>1.808</td><td>2.151</td><td>+0.342</td><td>+0.228 to +0.403</td></tr><tr><th scope="row">Support first chunk during hold (ms)</th><td>6.111</td><td>6.914</td><td>+1.441</td><td>−0.046 to +2.324</td></tr><tr><th scope="row">Held CLI edit · refusal (ms)</th><td>3,029.555</td><td>3,031.593</td><td>+2.380</td><td>+0.271 to +4.583</td></tr></tbody></table></div>
+    <p class="note">The paired column takes the median after subtracting A from B within each round.
+    It can differ from the gap between the two medians. Intervals use a bootstrap over rounds.</p>
+    <h3>CLI startup</h3>
+    <p>Each <code>zeroclaw providers</code> invocation starts a fresh process on the same historical V4 input.
+    Values are medians of round medians after warming the file cache.</p>
+    <div class="scroll" role="region" aria-label="Command timings" tabindex="0">
+    <table aria-label="CLI startup"><thead><tr><th>Trace log</th><th class="A">A (ms)</th>
+    <th class="B">B (ms)</th><th>B − A (ms)</th></tr></thead><tbody><tr><th scope="row">0 rows · 9 rounds</th><td>18.462</td><td>18.336</td><td>−0.125</td></tr><tr><th scope="row">200 rows · 9 rounds</th><td>18.384</td><td>19.139</td><td>+0.756</td></tr></tbody></table></div>
+    </section>
+    <section id="panel2" class="panel" aria-labelledby="pair2">
+    <h2 id="pair2">Live handoff</h2><p>Both builds use V4. Only B has the patch that queues a change during a turn.</p>
+    <div class="held"><div class="A"><span class="key">A</span> <code>v4</code><small>Schema 4 · 0 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 1 total / 1 across models, 2 total / 2 across models</small></div><div class="B"><span class="key">B</span> <code>v4_live</code><small>Schema 4 · 0 registry entries</small><strong>Accepted → new model next turn</strong><small>TCP sockets · 1 total / 1 across models, 2 total / 2 across models</small></div></div>
+    <p class="note">A separate CLI edit ran while the Research reply was held open. The current turn
+    finished on the old model. Support answered after the CLI exited and before Research finished.
+    The CLI time measures the save or refusal. Adoption was checked separately after the turn.
+    Only matching edit outcomes have a timing comparison.
+    Socket counts cover steady requests and show each distinct combination seen across runs.</p>
+    <div class="figures"><figure><figcaption>Steady edit · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>27.000 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:96.98258%"></span></i><span>26.185 ms</span></div><div class="diff">B − A <strong>−0.815 ms</strong></div></figure><figure><figcaption>Support first chunk · p95</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:98.90485%"></span></i><span>2.321 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>2.347 ms</span></div><div class="diff">B − A <strong>+0.026 ms</strong></div></figure><figure><figcaption>Loaded RSS · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:97.34803%"></span></i><span>44.453 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>45.664 MiB</span></div><div class="diff">B − A <strong>+1.211 MiB</strong></div></figure><figure><figcaption>Stripped binary</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:99.94032%"></span></i><span>26.574 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>26.590 MiB</span></div><div class="diff">B − A <strong>+16,640 bytes</strong></div></figure></div>
+    <p class="note">Each pair of bars starts at zero and uses its own scale. B − A compares the values above
+    before rounding. The support p95 pools 240 steady turns per case.</p>
+    <h3>Daemon and turn timings</h3>
+    <p>Readiness includes launch and two <code>initialize</code> RPCs. Memory is a resident set snapshot.
+    A and B show medians across runs, using each run’s median for repeated operations.</p>
+    <div class="scroll" role="region" aria-label="Paired measurements" tabindex="0">
+    <table aria-label="Daemon and turn measurements"><thead><tr>
+    <th>Metric</th><th class="A">A</th><th class="B">B</th><th>Paired B − A</th>
+    <th>95% interval</th></tr></thead><tbody><tr><th scope="row">Daemon ready (ms)</th><td>65.916</td><td>64.373</td><td>−3.433</td><td>−7.773 to +4.262</td></tr><tr><th scope="row">Resident memory at ready (MiB)</th><td>30.547</td><td>30.430</td><td>−0.062</td><td>−0.469 to +0.031</td></tr><tr><th scope="row">Resident memory after turns (MiB)</th><td>44.453</td><td>45.664</td><td>+1.188</td><td>+0.703 to +1.688</td></tr><tr><th scope="row">Steady RPC edit (ms)</th><td>27.000</td><td>26.185</td><td>+0.146</td><td>−2.352 to +1.474</td></tr><tr><th scope="row">Research first chunk (ms)</th><td>2.018</td><td>2.089</td><td>+0.030</td><td>−0.112 to +0.239</td></tr><tr><th scope="row">Support first chunk (ms)</th><td>1.808</td><td>1.853</td><td>+0.042</td><td>−0.049 to +0.131</td></tr><tr><th scope="row">Support first chunk during hold (ms)</th><td>6.111</td><td>2.821</td><td>−3.061</td><td>−3.729 to −1.982</td></tr></tbody></table></div>
+    <p class="note">The paired column takes the median after subtracting A from B within each round.
+    It can differ from the gap between the two medians. Intervals use a bootstrap over rounds.</p>
+    <h3>CLI startup</h3>
+    <p>Each <code>zeroclaw providers</code> invocation starts a fresh process on the same historical V4 input.
+    Values are medians of round medians after warming the file cache.</p>
+    <div class="scroll" role="region" aria-label="Command timings" tabindex="0">
+    <table aria-label="CLI startup"><thead><tr><th>Trace log</th><th class="A">A (ms)</th>
+    <th class="B">B (ms)</th><th>B − A (ms)</th></tr></thead><tbody><tr><th scope="row">0 rows · 9 rounds</th><td>18.462</td><td>17.940</td><td>−0.521</td></tr><tr><th scope="row">200 rows · 9 rounds</th><td>18.384</td><td>18.548</td><td>+0.165</td></tr></tbody></table></div>
+    </section>
+    <section id="panel3" class="panel" aria-labelledby="pair3">
+    <h2 id="pair3">Explicit sharing</h2><p>Same V5 live binary. A migrates three profiles and writes defaults. B explicitly shares one connection.</p>
+    <div class="held"><div class="A"><span class="key">A</span> <code>v5_live</code><small>Schema 5 · 3 registry entries</small><strong>Accepted → new model next turn</strong><small>TCP sockets · 1 total / 1 across models</small></div><div class="B"><span class="key">B</span> <code>shared</code><small>Schema 5 · 1 registry entry</small><strong>Accepted → new model next turn</strong><small>TCP sockets · 1 total / 1 across models</small></div></div>
+    <p class="note">A separate CLI edit ran while the Research reply was held open. The current turn
+    finished on the old model. Support answered after the CLI exited and before Research finished.
+    The CLI time measures the save or refusal. Adoption was checked separately after the turn.
+    Only matching edit outcomes have a timing comparison.
+    Socket counts cover steady requests and show each distinct combination seen across runs.</p>
+    <div class="figures"><figure><figcaption>Steady edit · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>28.228 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:93.87173%"></span></i><span>26.498 ms</span></div><div class="diff">B − A <strong>−1.730 ms</strong></div></figure><figure><figcaption>Support first chunk · p95</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>2.739 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:86.89063%"></span></i><span>2.380 ms</span></div><div class="diff">B − A <strong>−0.359 ms</strong></div></figure><figure><figcaption>Loaded RSS · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>47.555 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:97.83134%"></span></i><span>46.523 MiB</span></div><div class="diff">B − A <strong>−1.031 MiB</strong></div></figure><figure><figcaption>Stripped binary</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>26.956 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>26.956 MiB</span></div><div class="diff">B − A <strong>0 bytes</strong></div></figure></div>
+    <p class="note">Each pair of bars starts at zero and uses its own scale. B − A compares the values above
+    before rounding. The support p95 pools 240 steady turns per case.</p>
+    <h3>Daemon and turn timings</h3>
+    <p>Readiness includes launch and two <code>initialize</code> RPCs. Memory is a resident set snapshot.
+    A and B show medians across runs, using each run’s median for repeated operations.</p>
+    <div class="scroll" role="region" aria-label="Paired measurements" tabindex="0">
+    <table aria-label="Daemon and turn measurements"><thead><tr>
+    <th>Metric</th><th class="A">A</th><th class="B">B</th><th>Paired B − A</th>
+    <th>95% interval</th></tr></thead><tbody><tr><th scope="row">Daemon ready (ms)</th><td>56.853</td><td>63.275</td><td>+5.693</td><td>+0.315 to +7.435</td></tr><tr><th scope="row">Resident memory at ready (MiB)</th><td>31.141</td><td>31.227</td><td>+0.062</td><td>−0.125 to +0.250</td></tr><tr><th scope="row">Resident memory after turns (MiB)</th><td>47.555</td><td>46.523</td><td>−1.031</td><td>−1.391 to −0.820</td></tr><tr><th scope="row">Steady RPC edit (ms)</th><td>28.228</td><td>26.498</td><td>−0.979</td><td>−2.502 to −0.489</td></tr><tr><th scope="row">Research first chunk (ms)</th><td>2.447</td><td>2.228</td><td>−0.232</td><td>−0.357 to −0.117</td></tr><tr><th scope="row">Support first chunk (ms)</th><td>2.242</td><td>2.012</td><td>−0.283</td><td>−0.325 to −0.217</td></tr><tr><th scope="row">Support first chunk during hold (ms)</th><td>3.219</td><td>2.904</td><td>−0.270</td><td>−0.491 to −0.086</td></tr><tr><th scope="row">Held CLI edit · acceptance (ms)</th><td>51.663</td><td>49.780</td><td>−1.619</td><td>−3.717 to −0.464</td></tr></tbody></table></div>
+    <p class="note">The paired column takes the median after subtracting A from B within each round.
+    It can differ from the gap between the two medians. Intervals use a bootstrap over rounds.</p>
+    <h3>CLI startup</h3>
+        <p>The CLI test used the same historical V4 input on every binary.
+        It did not test an explicitly shared V5 configuration.</p>
+    </section>
+    <section id="panel4" class="panel" aria-labelledby="pair4">
+    <h2 id="pair4">Contributor series</h2><p>The original series includes transport pooling. Its older base predates upstream PR #12952, which brought pooling to V4.</p>
+    <div class="held"><div class="A"><span class="key">A</span> <code>source_base</code><small>Schema 4 · 0 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 48 total / 0 across models</small></div><div class="B"><span class="key">B</span> <code>source</code><small>Schema 5 · 3 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 1 total / 1 across models</small></div></div>
+    <p class="note">A separate CLI edit ran while the Research reply was held open. The current turn
+    finished on the old model. Support answered after the CLI exited and before Research finished.
+    The CLI time measures the save or refusal. Adoption was checked separately after the turn.
+    Only matching edit outcomes have a timing comparison.
+    Socket counts cover steady requests and show each distinct combination seen across runs.</p>
+    <div class="figures"><figure><figcaption>Steady edit · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>23.175 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:96.34088%"></span></i><span>22.327 ms</span></div><div class="diff">B − A <strong>−0.848 ms</strong></div></figure><figure><figcaption>Support first chunk · p95</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>129.342 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:2.49957%"></span></i><span>3.233 ms</span></div><div class="diff">B − A <strong>−126.109 ms</strong></div></figure><figure><figcaption>Loaded RSS · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:99.87912%"></span></i><span>45.195 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>45.250 MiB</span></div><div class="diff">B − A <strong>+0.055 MiB</strong></div></figure><figure><figcaption>Stripped binary</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:97.69672%"></span></i><span>24.971 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>25.559 MiB</span></div><div class="diff">B − A <strong>+617,296 bytes</strong></div></figure></div>
+    <p class="note">Each pair of bars starts at zero and uses its own scale. B − A compares the values above
+    before rounding. The support p95 pools 240 steady turns per case.</p>
+    <h3>Daemon and turn timings</h3>
+    <p>Readiness includes launch and two <code>initialize</code> RPCs. Memory is a resident set snapshot.
+    A and B show medians across runs, using each run’s median for repeated operations.</p>
+    <div class="scroll" role="region" aria-label="Paired measurements" tabindex="0">
+    <table aria-label="Daemon and turn measurements"><thead><tr>
+    <th>Metric</th><th class="A">A</th><th class="B">B</th><th>Paired B − A</th>
+    <th>95% interval</th></tr></thead><tbody><tr><th scope="row">Daemon ready (ms)</th><td>66.565</td><td>58.594</td><td>−7.970</td><td>−11.314 to −4.107</td></tr><tr><th scope="row">Resident memory at ready (MiB)</th><td>30.250</td><td>30.594</td><td>+0.359</td><td>+0.172 to +0.547</td></tr><tr><th scope="row">Resident memory after turns (MiB)</th><td>45.195</td><td>45.250</td><td>+0.148</td><td>−0.125 to +0.258</td></tr><tr><th scope="row">Steady RPC edit (ms)</th><td>23.175</td><td>22.327</td><td>−0.640</td><td>−1.907 to +1.366</td></tr><tr><th scope="row">Research first chunk (ms)</th><td>121.071</td><td>3.095</td><td>−117.967</td><td>−119.305 to −116.672</td></tr><tr><th scope="row">Support first chunk (ms)</th><td>121.825</td><td>2.799</td><td>−119.108</td><td>−119.709 to −116.650</td></tr><tr><th scope="row">Support first chunk during hold (ms)</th><td>137.092</td><td>6.797</td><td>−130.175</td><td>−136.779 to −124.455</td></tr><tr><th scope="row">Held CLI edit · refusal (ms)</th><td>3,029.804</td><td>3,030.230</td><td>+0.333</td><td>−0.146 to +1.253</td></tr></tbody></table></div>
+    <p class="note">The paired column takes the median after subtracting A from B within each round.
+    It can differ from the gap between the two medians. Intervals use a bootstrap over rounds.</p>
+    <h3>CLI startup</h3>
+    <p>Each <code>zeroclaw providers</code> invocation starts a fresh process on the same historical V4 input.
+    Values are medians of round medians after warming the file cache.</p>
+    <div class="scroll" role="region" aria-label="Command timings" tabindex="0">
+    <table aria-label="CLI startup"><thead><tr><th>Trace log</th><th class="A">A (ms)</th>
+    <th class="B">B (ms)</th><th>B − A (ms)</th></tr></thead><tbody><tr><th scope="row">0 rows · 9 rounds</th><td>17.564</td><td>17.735</td><td>+0.171</td></tr><tr><th scope="row">200 rows · 9 rounds</th><td>19.250</td><td>18.973</td><td>−0.277</td></tr></tbody></table></div>
+    </section>
+    <section id="panel5" class="panel" aria-labelledby="pair5">
+    <h2 id="pair5">Transport</h2><p>Compare the series through PR #12455 with the next layer, PR #12456. Both retain the earlier model layout.</p>
+    <div class="held"><div class="A"><span class="key">A</span> <code>proto</code><small>Schema 5 · 0 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 48 total / 0 across models</small></div><div class="B"><span class="key">B</span> <code>transport</code><small>Schema 5 · 0 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 1 total / 1 across models, 2 total / 2 across models</small></div></div>
+    <p class="note">A separate CLI edit ran while the Research reply was held open. The current turn
+    finished on the old model. Support answered after the CLI exited and before Research finished.
+    The CLI time measures the save or refusal. Adoption was checked separately after the turn.
+    Only matching edit outcomes have a timing comparison.
+    Socket counts cover steady requests and show each distinct combination seen across runs.</p>
+    <div class="figures"><figure><figcaption>Steady edit · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>22.755 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:98.42627%"></span></i><span>22.397 ms</span></div><div class="diff">B − A <strong>−0.358 ms</strong></div></figure><figure><figcaption>Support first chunk · p95</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>131.743 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:2.26266%"></span></i><span>2.981 ms</span></div><div class="diff">B − A <strong>−128.762 ms</strong></div></figure><figure><figcaption>Loaded RSS · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>45.312 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:97.55167%"></span></i><span>44.203 MiB</span></div><div class="diff">B − A <strong>−1.109 MiB</strong></div></figure><figure><figcaption>Stripped binary</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:99.99976%"></span></i><span>25.003 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>25.003 MiB</span></div><div class="diff">B − A <strong>+64 bytes</strong></div></figure></div>
+    <p class="note">Each pair of bars starts at zero and uses its own scale. B − A compares the values above
+    before rounding. The support p95 pools 240 steady turns per case.</p>
+    <h3>Daemon and turn timings</h3>
+    <p>Readiness includes launch and two <code>initialize</code> RPCs. Memory is a resident set snapshot.
+    A and B show medians across runs, using each run’s median for repeated operations.</p>
+    <div class="scroll" role="region" aria-label="Paired measurements" tabindex="0">
+    <table aria-label="Daemon and turn measurements"><thead><tr>
+    <th>Metric</th><th class="A">A</th><th class="B">B</th><th>Paired B − A</th>
+    <th>95% interval</th></tr></thead><tbody><tr><th scope="row">Daemon ready (ms)</th><td>58.019</td><td>55.175</td><td>−1.380</td><td>−4.926 to +2.374</td></tr><tr><th scope="row">Resident memory at ready (MiB)</th><td>29.891</td><td>30.023</td><td>+0.102</td><td>−0.094 to +0.281</td></tr><tr><th scope="row">Resident memory after turns (MiB)</th><td>45.312</td><td>44.203</td><td>−1.195</td><td>−1.484 to −0.938</td></tr><tr><th scope="row">Steady RPC edit (ms)</th><td>22.755</td><td>22.397</td><td>−0.534</td><td>−1.314 to +1.206</td></tr><tr><th scope="row">Research first chunk (ms)</th><td>122.205</td><td>2.697</td><td>−119.540</td><td>−121.281 to −117.525</td></tr><tr><th scope="row">Support first chunk (ms)</th><td>122.646</td><td>2.389</td><td>−120.056</td><td>−120.929 to −118.356</td></tr><tr><th scope="row">Support first chunk during hold (ms)</th><td>144.446</td><td>7.437</td><td>−137.766</td><td>−140.625 to −133.329</td></tr><tr><th scope="row">Held CLI edit · refusal (ms)</th><td>3,030.354</td><td>3,029.249</td><td>−1.148</td><td>−4.480 to −0.081</td></tr></tbody></table></div>
+    <p class="note">The paired column takes the median after subtracting A from B within each round.
+    It can differ from the gap between the two medians. Intervals use a bootstrap over rounds.</p>
+    <h3>CLI startup</h3>
+    <p>Each <code>zeroclaw providers</code> invocation starts a fresh process on the same historical V4 input.
+    Values are medians of round medians after warming the file cache.</p>
+    <div class="scroll" role="region" aria-label="Command timings" tabindex="0">
+    <table aria-label="CLI startup"><thead><tr><th>Trace log</th><th class="A">A (ms)</th>
+    <th class="B">B (ms)</th><th>B − A (ms)</th></tr></thead><tbody><tr><th scope="row">0 rows · 9 rounds</th><td>17.760</td><td>17.750</td><td>−0.0099</td></tr><tr><th scope="row">200 rows · 9 rounds</th><td>19.121</td><td>19.238</td><td>+0.117</td></tr></tbody></table></div>
+    </section>
+    <section id="panel6" class="panel" aria-labelledby="pair6">
+    <h2 id="pair6">A/A control</h2><p>Two runs of the same V4 binary in each round show how much the measurements can vary on this host.</p>
+    <div class="held"><div class="A"><span class="key">A</span> <code>v4</code><small>Schema 4 · 0 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 1 total / 1 across models, 2 total / 2 across models</small></div><div class="B"><span class="key">B</span> <code>v4_repeat</code><small>Schema 4 · 0 registry entries</small><strong>Busy → old model next turn</strong><small>TCP sockets · 1 total / 1 across models, 2 total / 2 across models</small></div></div>
+    <p class="note">A separate CLI edit ran while the Research reply was held open. The current turn
+    finished on the old model. Support answered after the CLI exited and before Research finished.
+    The CLI time measures the save or refusal. Adoption was checked separately after the turn.
+    Only matching edit outcomes have a timing comparison.
+    Socket counts cover steady requests and show each distinct combination seen across runs.</p>
+    <div class="figures"><figure><figcaption>Steady edit · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>27.000 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:96.33332%"></span></i><span>26.010 ms</span></div><div class="diff">B − A <strong>−0.990 ms</strong></div></figure><figure><figcaption>Support first chunk · p95</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>2.321 ms</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:98.47480%"></span></i><span>2.286 ms</span></div><div class="diff">B − A <strong>−0.035 ms</strong></div></figure><figure><figcaption>Loaded RSS · median</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:99.82462%"></span></i><span>44.453 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>44.531 MiB</span></div><div class="diff">B − A <strong>+0.078 MiB</strong></div></figure><figure><figcaption>Stripped binary</figcaption><div class="row A"><b>A</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>26.574 MiB</span></div><div class="row B"><b>B</b><i aria-hidden="true"><span style="width:100.00000%"></span></i><span>26.574 MiB</span></div><div class="diff">B − A <strong>0 bytes</strong></div></figure></div>
+    <p class="note">Each pair of bars starts at zero and uses its own scale. B − A compares the values above
+    before rounding. The support p95 pools 240 steady turns per case.</p>
+    <h3>Daemon and turn timings</h3>
+    <p>Readiness includes launch and two <code>initialize</code> RPCs. Memory is a resident set snapshot.
+    A and B show medians across runs, using each run’s median for repeated operations.</p>
+    <div class="scroll" role="region" aria-label="Paired measurements" tabindex="0">
+    <table aria-label="Daemon and turn measurements"><thead><tr>
+    <th>Metric</th><th class="A">A</th><th class="B">B</th><th>Paired B − A</th>
+    <th>95% interval</th></tr></thead><tbody><tr><th scope="row">Daemon ready (ms)</th><td>65.916</td><td>62.564</td><td>−2.212</td><td>−7.165 to +2.008</td></tr><tr><th scope="row">Resident memory at ready (MiB)</th><td>30.547</td><td>30.391</td><td>−0.172</td><td>−0.359 to +0.172</td></tr><tr><th scope="row">Resident memory after turns (MiB)</th><td>44.453</td><td>44.531</td><td>+0.078</td><td>−0.266 to +0.297</td></tr><tr><th scope="row">Steady RPC edit (ms)</th><td>27.000</td><td>26.010</td><td>−0.143</td><td>−2.690 to +0.879</td></tr><tr><th scope="row">Research first chunk (ms)</th><td>2.018</td><td>2.014</td><td>+0.0059</td><td>−0.166 to +0.125</td></tr><tr><th scope="row">Support first chunk (ms)</th><td>1.808</td><td>1.792</td><td>+0.0008</td><td>−0.075 to +0.067</td></tr><tr><th scope="row">Support first chunk during hold (ms)</th><td>6.111</td><td>6.179</td><td>+0.757</td><td>−1.125 to +1.968</td></tr><tr><th scope="row">Held CLI edit · refusal (ms)</th><td>3,029.555</td><td>3,030.185</td><td>+1.057</td><td>−1.029 to +2.107</td></tr></tbody></table></div>
+    <p class="note">The paired column takes the median after subtracting A from B within each round.
+    It can differ from the gap between the two medians. Intervals use a bootstrap over rounds.</p>
+    <h3>CLI startup</h3>
+    <p>Each <code>zeroclaw providers</code> invocation starts a fresh process on the same historical V4 input.
+    Values are medians of round medians after warming the file cache.</p>
+    <div class="scroll" role="region" aria-label="Command timings" tabindex="0">
+    <table aria-label="CLI startup"><thead><tr><th>Trace log</th><th class="A">A (ms)</th>
+    <th class="B">B (ms)</th><th>B − A (ms)</th></tr></thead><tbody><tr><th scope="row">0 rows · 9 rounds</th><td>18.462</td><td>17.972</td><td>−0.490</td></tr><tr><th scope="row">200 rows · 9 rounds</th><td>18.384</td><td>18.447</td><td>+0.064</td></tr></tbody></table></div>
+    </section>
+</fieldset>
+<section><h2>After 500 edits</h2>
+    <p>Median daemon RSS in MiB over four runs. Each column is the number of changes saved.
+    Research and Support each took one turn at the start and every 25 edits. The turn history
+    and allocator are also part of the process, so this cannot establish a leak.</p>
+    <div class="scroll" role="region" aria-label="Resident memory history" tabindex="0">
+    <svg class="history" viewBox="0 0 890 355" role="img" aria-label="Median daemon memory sampled every 25 edits. Selected values follow in the table."><path d="M76 300.0h650" stroke="#ccd9dc"/><text x="67" y="305.0" fill="#425e6a" text-anchor="end">38 MiB</text><path d="M76 260.0h650" stroke="#ccd9dc"/><text x="67" y="265.0" fill="#425e6a" text-anchor="end">40 MiB</text><path d="M76 220.0h650" stroke="#ccd9dc"/><text x="67" y="225.0" fill="#425e6a" text-anchor="end">42 MiB</text><path d="M76 180.0h650" stroke="#ccd9dc"/><text x="67" y="185.0" fill="#425e6a" text-anchor="end">44 MiB</text><path d="M76 140.0h650" stroke="#ccd9dc"/><text x="67" y="145.0" fill="#425e6a" text-anchor="end">46 MiB</text><path d="M76 100.0h650" stroke="#ccd9dc"/><text x="67" y="105.0" fill="#425e6a" text-anchor="end">48 MiB</text><path d="M76 60.0h650" stroke="#ccd9dc"/><text x="67" y="65.0" fill="#425e6a" text-anchor="end">50 MiB</text><path d="M76 20.0h650" stroke="#ccd9dc"/><text x="67" y="25.0" fill="#425e6a" text-anchor="end">52 MiB</text><text x="76.0" y="323" fill="#425e6a" text-anchor="middle">0</text><text x="238.5" y="323" fill="#425e6a" text-anchor="middle">125</text><text x="401.0" y="323" fill="#425e6a" text-anchor="middle">250</text><text x="563.5" y="323" fill="#425e6a" text-anchor="middle">375</text><text x="726.0" y="323" fill="#425e6a" text-anchor="middle">500</text><text x="401" y="349" text-anchor="middle" fill="#425e6a">Edits saved</text><polyline points="76.0,257.81 108.5,196.41 141.0,169.06 173.5,160.62 206.0,148.59 238.5,139.84 271.0,132.03 303.5,126.25 336.0,120.16 368.5,110.94 401.0,105.94 433.5,99.53 466.0,94.22 498.5,89.22 531.0,82.66 563.5,77.19 596.0,71.09 628.5,65.94 661.0,59.69 693.5,54.69 726.0,48.75" fill="none" stroke="#00705c" stroke-width="3"/><path d="M726 48.75L750 48.75" stroke="#00705c"/><text x="755" y="53.75" fill="#00705c">v5_live</text><polyline points="76.0,262.03 108.5,199.38 141.0,187.19 173.5,168.28 206.0,159.06 238.5,152.34 271.0,143.12 303.5,137.34 336.0,132.03 368.5,126.25 401.0,120.62 433.5,115.31 466.0,109.84 498.5,104.22 531.0,95.16 563.5,90.16 596.0,83.59 628.5,78.75 661.0,72.97 693.5,67.03 726.0,60.00" fill="none" stroke="#994025" stroke-width="3"/><path d="M726 60.00L750 68.75" stroke="#994025"/><text x="755" y="73.75" fill="#994025">shared</text><polyline points="76.0,271.72 108.5,222.19 141.0,206.25 173.5,194.22 206.0,183.91 238.5,178.12 271.0,171.41 303.5,165.00 336.0,158.28 368.5,152.66 401.0,146.56 433.5,141.41 466.0,135.62 498.5,128.44 531.0,122.81 563.5,117.66 596.0,111.56 628.5,105.78 661.0,99.69 693.5,94.38 726.0,87.97" fill="none" stroke="#245aa1" stroke-width="3"/><path d="M726 87.97L750 88.75" stroke="#245aa1"/><text x="755" y="93.75" fill="#245aa1">v4_live</text><polyline points="76.0,268.91 108.5,234.22 141.0,218.91 173.5,210.62 206.0,203.44 238.5,197.19 271.0,191.09 303.5,184.06 336.0,177.81 368.5,171.88 401.0,164.53 433.5,158.91 466.0,153.59 498.5,149.06 531.0,141.88 563.5,136.56 596.0,131.09 628.5,124.84 661.0,119.06 693.5,111.41 726.0,105.78" fill="none" stroke="#536676" stroke-width="3"/><path d="M726 105.78L750 108.75" stroke="#536676"/><text x="755" y="113.75" fill="#536676">v4</text></svg>
+    <table><thead><tr><th>Edits</th><th>0</th><th>25</th><th>125</th><th>250</th><th>375</th><th>500</th></tr></thead><tbody><tr><th scope="row">v4</th><td>39.55</td><td>41.29</td><td>43.14</td><td>44.77</td><td>46.17</td><td>47.71</td></tr><tr><th scope="row">v4_live</th><td>39.41</td><td>41.89</td><td>44.09</td><td>45.67</td><td>47.12</td><td>48.60</td></tr><tr><th scope="row">v5_live</th><td>40.11</td><td>43.18</td><td>46.01</td><td>47.70</td><td>49.14</td><td>50.56</td></tr><tr><th scope="row">shared</th><td>39.90</td><td>43.03</td><td>45.38</td><td>46.97</td><td>48.49</td><td>50.00</td></tr></tbody></table>
+    </div></section>
+
+    <section class="profiles">
+    <h2>How the configuration grows</h2>
+    <p>This separate test uses one agent per model with identical chat settings.
+    It counts endpoint URI fields and measures the entire <code>config.toml</code>.
+    Migration writes extra defaults, so file size reflects more than connection sharing. The last column includes fresh CLI startup for <code>config get</code> on warm files and shows the median of 21 reads.</p>
+    <div class="scroll" role="region" aria-label="Profile measurements" tabindex="0">
+    <table aria-label="Configuration per model count"><thead><tr><th>Models</th><th>Layout</th>
+    <th>URI fields</th><th>Bytes</th><th>Δ bytes vs V4</th><th>Read (ms)</th>
+    </tr></thead><tbody><tr><th scope="rowgroup" rowspan="3">1</th><th scope="row">V4</th><td>1</td><td>346</td><td>—</td><td>20.957</td></tr><tr><th scope="row">V5 migrated</th><td>1</td><td>884</td><td>+538</td><td>20.985</td></tr><tr><th scope="row">V5 shared</th><td>1</td><td>509</td><td>+163</td><td>20.993</td></tr></tbody><tbody><tr><th scope="rowgroup" rowspan="3">8</th><th scope="row">V4</th><td>8</td><td>2,103</td><td>—</td><td>25.714</td></tr><tr><th scope="row">V5 migrated</th><td>8</td><td>6,414</td><td>+4,311</td><td>25.477</td></tr><tr><th scope="row">V5 shared</th><td>1</td><td>1,860</td><td>−243</td><td>23.880</td></tr></tbody><tbody><tr><th scope="rowgroup" rowspan="3">32</th><th scope="row">V4</th><td>32</td><td>8,127</td><td>—</td><td>45.611</td></tr><tr><th scope="row">V5 migrated</th><td>32</td><td>25,374</td><td>+17,247</td><td>43.687</td></tr><tr><th scope="row">V5 shared</th><td>1</td><td>6,492</td><td>−1,635</td><td>31.920</td></tr></tbody></table></div></section>
+<footer>Apple M2 Pro · macOS arm64 · Release · Fat LTO · Stripped binaries ·
+<code>--no-default-features --features agent-runtime,gateway</code><br>
+These measurements cover local runtime behavior. Cloud inference and throughput were outside the study.</footer>
+</main></body></html>

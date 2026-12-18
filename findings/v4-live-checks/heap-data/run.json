@@ -1,0 +1,13 @@
+{
+  "binary_sha256": "9555843ff64ab887eba07e9c0f2d6eff2309950830cf237dcdee43f719403304",
+  "compiler": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: aarch64-apple-darwin\nrelease: 1.98.0\nLLVM version: 22.1.8",
+  "end": "2026-12-16T03:34:51+00:00",
+  "inputs": {
+    "allocations.rs": "39b60722cd34487d9259847f20d3cd7d589034aff3421fef2122564613dd7af8",
+    "pair.patch": "bcbd01120fdbe280a18c054c3b15f1e2ceadf8dbcb77b6eb8448fa66a8a5fe31",
+    "policy.patch": "2248774b0ea3053a211e1d33b97343e3d7bf492e8e528c9b1e0f1bd285cb2947"
+  },
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "rounds": 4,
+  "start": "2026-12-16T03:34:49+00:00"
+}

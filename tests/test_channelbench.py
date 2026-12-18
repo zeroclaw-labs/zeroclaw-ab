@@ -1,6 +1,7 @@
 """The channel benchmark's spec checks, stand-ins, comparison and report. No binary needed."""
 import json
 import sys
+import tempfile
 import threading
 import time
 import tomllib
@@ -8,7 +9,9 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from zcab import channelbench, faketelegram, scriptedmodel  # noqa: E402
@@ -60,6 +63,63 @@ class Spec(unittest.TestCase):
         for doc in bad:
             with self.assertRaises(channelbench.ChannelBenchError, msg=doc):
                 channelbench.validate(doc, Path("/"))
+
+    def test_arm_names_are_single_directory_names(self):
+        for name in ("", ".", "..", "group/arm", "group\\arm"):
+            with self.subTest(name=name), self.assertRaises(channelbench.ChannelBenchError):
+                channelbench.validate({"run": {"name": "t"}, "arms": {name: ARMS["builtin"]}}, Path("/"))
+
+    def test_plugin_archive_paths_are_checked_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest, wasm, mirror = root / "manifest.toml", root / "test.wasm", root / "mirror"
+            wasm.write_bytes(b"test")
+            valid = dict(name="telegram", version="0.5.0-rc.1+build", wasm_path="bin/test.wasm")
+            for change in ({"name": "group/bot"}, {"version": "v/1"}, {"wasm_path": "../test.wasm"},
+                           {"wasm_path": "/test.wasm"}, {"wasm_path": "manifest.toml"}, {}):
+                values = {**valid, **change}
+                manifest.write_text("".join(f"{k} = {json.dumps(v)}\n" for k, v in values.items()))
+                if change:
+                    with self.subTest(change=change), self.assertRaises(channelbench.ChannelBenchError):
+                        channelbench.pack_plugin(manifest, wasm, mirror, "http://127.0.0.1")
+                    self.assertFalse(mirror.exists())
+                else:
+                    channelbench.pack_plugin(manifest, wasm, mirror, "http://127.0.0.1")
+                    with zipfile.ZipFile(next((mirror / "archives").glob("*.zip"))) as archive:
+                        self.assertEqual(archive.namelist(), ["telegram/manifest.toml", "telegram/bin/test.wasm"])
+
+
+class Session(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.out = Path(folder.name) / "results"
+        self.spec = channelbench.validate({
+            "run": {"name": "t", "rounds": 2, "scenarios": ["text", "markdown"]},
+            "arms": {name: {"binary": sys.executable} for name in ("a", "b")},
+        }, self.out)
+
+    def test_invalid_override_does_not_create_a_session(self):
+        for rounds in (0, -1):
+            with self.subTest(rounds=rounds), self.assertRaisesRegex(channelbench.ChannelBenchError, "--rounds"):
+                channelbench.run(self.spec, self.out, rounds=rounds)
+        self.assertFalse(self.out.exists())
+
+    def test_first_arm_rotates_for_each_scenario_across_rounds(self):
+        with patch.object(channelbench, "run_one", return_value={"problems": []}) as run_one, \
+                patch.object(channelbench, "write_report"):
+            channelbench.run(self.spec, self.out, progress=lambda _: None)
+        self.assertEqual([call.args[1:3] for call in run_one.call_args_list],
+                         [("a", "text"), ("b", "text"), ("b", "markdown"), ("a", "markdown"),
+                          ("b", "text"), ("a", "text"), ("a", "markdown"), ("b", "markdown")])
+
+    def test_invalid_manifest_fails_before_a_session_starts(self):
+        manifest = self.out.parent / "manifest.toml"
+        manifest.write_text('name = "bot"\nversion = "0.5.0"\nwasm_path = "../test.wasm"\n')
+        self.spec["arms"]["b"].update(channel="plugin", plugin_manifest=str(manifest), plugin_wasm=sys.executable)
+        with self.assertRaisesRegex(channelbench.ChannelBenchError, "wasm_path"):
+            channelbench.run(self.spec, self.out)
+        self.assertFalse(self.out.exists())
 
 
 class Config(unittest.TestCase):
@@ -143,6 +203,28 @@ class Comparison(unittest.TestCase):
         a = {"visible": {"1": []}, "model": [], "calls": {"x": 1}, "notes": {}}
         self.assertEqual(channelbench.compare(a, dict(a)), [])
         self.assertEqual(channelbench.compare(a, dict(a, calls={"x": 2}, notes={"health": "ok"})), ["calls", "notes"])
+
+
+class KeepAlive(unittest.TestCase):
+    def test_only_idle_resets_end_the_connection_quietly(self):
+        handler = object.__new__(faketelegram._Handler)
+        handler.rfile = Mock()
+        handler.rfile.readline.side_effect = ConnectionResetError
+        handler.first_request = True
+        with self.assertRaises(ConnectionResetError):
+            handler.handle_one_request()
+
+        handler.first_request = False
+        handler.close_connection = False
+        handler.raw_requestline = b"GET /previous HTTP/1.1\r\n"
+        handler.handle_one_request()
+        self.assertTrue(handler.close_connection)
+
+        handler.rfile.readline.side_effect = None
+        handler.rfile.readline.return_value = b"GET /next HTTP/1.1\r\n"
+        handler.parse_request = Mock(side_effect=ConnectionResetError)
+        with self.assertRaises(ConnectionResetError):
+            handler.handle_one_request()
 
 
 class Telegram(unittest.TestCase):

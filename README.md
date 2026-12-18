@@ -1,5 +1,9 @@
 # zcab: A/B tests for ZeroClaw agents
 
+For V4 daemon measurements, see the [public dashboard](https://zeroclaw-labs.github.io/zeroclaw-ab/),
+the [offline dashboard](docs/index.html) and [how to run or archive a comparison](ci/README.md).
+These fixtures use synthetic accounts and loopback services.
+
 zcab runs the same small tasks through two or more **arms** and compares them. An
 arm is a ZeroClaw binary plus a configuration. Use it to answer questions like:
 
@@ -17,7 +21,7 @@ agent and no model: see [Trace-log benchmark](#trace-log-benchmark). And it can 
 channel built into ZeroClaw with a channel plugin, against a scripted Bot API: see
 [Channel benchmark](#channel-benchmark).
 
-Each run happens in a sandbox that sees its own workspace plus read-only system files
+Each agent task runs in a sandbox that sees its own workspace plus read-only system files
 (`/usr` and a few files from `/etc`), and can reach only the model. Nothing in it can
 read your home directory or your real ZeroClaw configuration. The sandbox protects your
 machine from the agent; it does not stop a model that sets out to game the task checks
@@ -39,13 +43,21 @@ machine from the agent; it does not stop a model that sets out to game the task 
 No Python packages are needed.
 
 The [trace-log benchmark](#trace-log-benchmark) and the [channel benchmark](#channel-benchmark)
-need only Python 3.11 or newer and the binaries, and also run on macOS.
+run directly on Linux or macOS with Python 3.11 or newer and trusted ZeroClaw binaries.
+To test a plugin, supply its manifest and compiled WebAssembly component as well.
 
 ## Quick start
 
 ```sh
 git clone https://github.com/zeroclaw-labs/zeroclaw-ab && cd zeroclaw-ab
-python3 -m unittest discover -s tests            # task checks and statistics, any OS
+python3 -m unittest discover -s tests            # Linux or macOS, no binary needed
+python3 zcab.py channel --list                   # browse the scripted Telegram conversations
+python3 demo/run.py --quick /path/to/zeroclaw    # try one trusted binary with no API key
+```
+
+On Linux, the demo also runs these sandbox checks. To run them separately, use
+
+```sh
 ./zcab.py probe                                  # what can a sandboxed process see?
 ./zcab.py selftest --binary /path/to/zeroclaw    # end to end with a scripted stub model
 ```
@@ -53,7 +65,11 @@ python3 -m unittest discover -s tests            # task checks and statistics, a
 `selftest` runs one task on two arms against a stub model that makes one `shell` call
 and then answers. It checks the sandbox, gateway, generated config, usage ledger, the
 checker and the report, and needs no real model. It was last run with ZeroClaw master
-`f6cb3d1762` (December 2026) plus the `builtin_skills` change.
+`64888dc55d` (December 2026).
+
+For a live comparison, pass two binaries to [`demo/run.py`](demo/). With one binary the
+demo compares it with itself to show the variation between runs. The
+[demo README](demo/README.md) explains the output line by line.
 
 Then copy an example, point it at your binaries and model, and run it. `bin/` and
 `experiments/` are ignored by git, and the examples' `../bin/` paths resolve from
@@ -342,6 +358,7 @@ runs = 20                # timed runs per round
 caps = [200, 2000]       # log_persistence_max_entries values to test
 requests = 3000          # GET /health requests per run
 rate = 100               # requests a second; 0 sends them back to back
+# stop_after = 3         # seconds between the last request and SIGTERM; 0 stops at once
 # log_level = "trace"
 # poll_ms = 10           # how often the trace file is read
 
@@ -352,7 +369,10 @@ binary = "bin/zeroclaw-master"
 binary = "bin/zeroclaw-pr"
 ```
 
-It takes two kinds of measurement, rotating which arm goes first:
+It takes two kinds of measurement. The arm that goes first moves on by one from round to
+round and from one measurement to the next, so with as many rounds as arms, each arm goes
+first once in every measurement. With a number of rounds that is not a multiple of the
+number of arms, some arms go first once more than others:
 
 - **Start-up.** A synthetic log of current-format rows, about 700 bytes each, is written
   to a fresh config directory, and `zeroclaw providers` is timed. The report gives the
@@ -363,12 +383,21 @@ It takes two kinds of measurement, rotating which arm goes first:
   trace file every `poll_ms` from outside and reports:
   - **Seconds to send the requests**. With `rate = 0` the requests go back to back, so
     this shows how fast the load arrived: a busier machine sends a gentler burst.
-  - **Rows that reached the file**, counted by row id.
+  - **Rows that reached the file**, counted by row id, with the number of those written
+    after the stop signal. With `stop_after = 0` the daemon is stopped while its writer
+    may still have events queued, so this shows whether it writes them before it exits.
   - **Events dropped**: the daemon's own `log: writer queue full; dropping event`
-    warnings on stderr. ZeroClaw drops a trace event when its writer queue is full. The
-    daemon runs with `-v`, without which it does not print the warning.
+    warnings on stderr. Builds that drop a trace event when the writer queue is full
+    print one per event. The daemon runs with `-v`, without which it does not print the
+    warning.
+  - **Events the log reports as lost**: the sum of `attributes.events_lost` over the rows
+    in which the writer records events it could not write. Builds that do not write such
+    rows show 0 here whatever they lost.
   - **Times the file was replaced**: a rolling trim writes a new file and renames it into
-    place. A daemon that replaces the file faster than `poll_ms` is undercounted.
+    place. The benchmark counts the readings in which the file's inode number or its first
+    row had changed since the reading before, so a daemon that replaces the file faster
+    than `poll_ms` is undercounted, and a build that trimmed the file in place would be
+    counted as well.
   - **Most rows in the file** and **fewest rows once full**, against the cap.
   - **Temp files left after stopping**: `runtime-trace.tmp.*` files next to the log once
     the daemon has been sent SIGTERM.
@@ -416,8 +445,11 @@ plugin_manifest = "plugins/telegram/manifest.toml"
 plugin_wasm = "plugins/telegram/telegram.wasm"
 ```
 
-For every scenario and arm it starts a daemon on a fresh config directory, and plays a scripted
-conversation at it:
+Each scenario runs once per arm in each round. The first arm rotates between scenarios and
+between rounds, so over as many rounds as arms each arm goes first once per scenario.
+Use a positive integer for `--rounds` and a single directory name for each arm.
+
+Each run starts a daemon with a fresh config directory and plays a scripted conversation.
 
 - **The stand-in Bot API** (`zcab/faketelegram.py`) answers the methods a Telegram channel
   calls and records every request. It is strict where Telegram is: it refuses unknown methods,
@@ -540,12 +572,12 @@ local model's one failure used up its 40 steps retrying a refused heredoc.
 
 - Agent runs are Linux only, and one run at a time. Not tested on distributions beyond
   Ubuntu 24.04 under WSL2.
-- The channel benchmark knows Telegram only. Its stand-in is one reading of the Bot API, not
-  Telegram: it has been checked against the documented behaviour, not against the live
-  service. It has been run on Linux (x86_64) only so far.
-- The trace-log benchmark has been run on macOS (arm64) only so far. Its load is one
-  endpoint at trace level, which is far more log traffic per request than a default
-  install produces, and its file counts come from polling.
+- The channel benchmark covers Telegram. The stand-in follows the documented Bot API.
+  The full study ran on Linux (x86_64), with a subset of scenarios tested on macOS.
+  Neither used the live Telegram service.
+- The trace-log benchmark has been run on macOS (arm64) and on Ubuntu 24.04 under WSL2
+  (x86_64, ext4). Its load is one endpoint at trace level, which is far more log traffic
+  per request than a default install produces, and its file counts come from polling.
 - Six small Python-centred tasks. They show cost and behaviour differences well, but
   they are not a capability benchmark, and public tasks can leak into training data.
 - Token counts are whatever the provider reports to ZeroClaw.

@@ -1,0 +1,52 @@
+{
+  "batches": 13,
+  "cargo_lock_sha256": "1375ec57c4946993c23a610d8fc0666625b12fd010be9d5b6fd21c539a0cd903",
+  "command": [
+    "cargo",
+    "+1.98.0",
+    "build",
+    "--profile",
+    "release",
+    "--locked",
+    "-j",
+    "6",
+    "-p",
+    "zeroclaw-api",
+    "--bin",
+    "zc_listeners"
+  ],
+  "cpu": "Apple M2 Pro",
+  "end": "2026-12-15T18:54:16+00:00",
+  "incremental": false,
+  "inputs": {
+    "listeners.rs": "70b75fb69d184051d77bbfa4466fbf4eefd6a27dde36db483eada6aa2defd584"
+  },
+  "load_end": [
+    8.11767578125,
+    9.03759765625,
+    8.76611328125
+  ],
+  "load_start": [
+    10.318359375,
+    9.466796875,
+    8.89599609375
+  ],
+  "modes": {
+    "optimized": "child",
+    "repeat": "shared",
+    "stock": "shared"
+  },
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "programs": {
+    "listeners": {
+      "bytes": 387088,
+      "sha256": "97acd6c326cac900a77251bf549c673dd305ca5a11d6e7f9196d759d360cb640"
+    }
+  },
+  "python": "3.14.6",
+  "rounds": 12,
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: aarch64-apple-darwin\nrelease: 1.98.0\nLLVM version: 22.1.8",
+  "seed": 13258,
+  "start": "2026-12-15T18:53:34+00:00",
+  "tree": "6a68c9d44f697c876998ee55af2861952d519a72"
+}

@@ -1,0 +1,23 @@
+{
+  "repo": "zeroclaw-labs/zeroclaw",
+  "baseline": "df0243849a40ebf479281244927eee74549d4c1e",
+  "arms": {
+    "v4": "df0243849a40ebf479281244927eee74549d4c1e",
+    "v4_live": "2554afd18f798f06d37b80cf095833cb2ec9d61d",
+    "source_base": "4b3e1d8466afe707c4ada9e8b594cdb78cb09056",
+    "source": "aa57c766f810d38e039c33942afa97c93d411b21",
+    "v5": "db50b7e45b47c420a5d1bba4b655f264f064a49c",
+    "v5_live": "21d75e15052628478ba4c9f39ffb6ccf1361e312",
+    "proto": "c387998129f12f929aba5417561ee1520e9f5558",
+    "transport": "f2b66b962f6fab7f6e25d53b7f62a1643b7f21e2"
+  },
+  "live_change": {
+    "parent": "618a63a1344e2157aa894868359d7c0331064fe0",
+    "commit": "102bd51a4a2ffdfc8ad4878517d54eb74d701506",
+    "tree": "f2f6867c8ec32afc50c56fe4f147766fccc86e4d",
+    "stable_patch_id": "d9c78e1a2387e452f9bf26a0e35854384e4e1795"
+  },
+  "command": "env RUSTC_WRAPPER= CARGO_INCREMENTAL=0 cargo +1.98.0 build --release --locked --bin zeroclaw -p zeroclaw --no-default-features --features agent-runtime,gateway --jobs 6",
+  "zcab": "07560ecebbb0d3de0813d999f5a105e21527182a",
+  "target": "aarch64-apple-darwin"
+}

@@ -41,6 +41,7 @@ from pathlib import Path
 
 from . import faketelegram, scriptedmodel
 from .channelscenarios import SCENARIOS
+from .tracelog import arm_order
 
 DEFAULTS = {
     "run": {"name": None, "rounds": 1, "schema_version": 4, "scenarios": None, "keep_traces": False},
@@ -117,6 +118,9 @@ def validate(doc, base):
         raise ChannelBenchError("at least one [arms.<name>] table is needed; the first is the baseline")
     spec["arms"] = {}
     for name, table in arms.items():
+        # Each arm gets a directory directly under the scenario folder.
+        if not isinstance(name, str) or name in ("", ".", "..") or any(c in name for c in ("/", "\\", "\0")):
+            raise ChannelBenchError("arm names must be single directory names")
         if not isinstance(table, dict) or "binary" not in table:
             raise ChannelBenchError("[arms.%s] needs a binary" % name)
         unknown = set(table) - ARM_KEYS
@@ -158,15 +162,29 @@ def instance_key(plugin, alias):
     return "zpi1_" + base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
+def _plugin_manifest(manifest_bytes):
+    manifest = tomllib.loads(manifest_bytes.decode())
+    name, version, component = (manifest.get(key) for key in ("name", "version", "wasm_path"))
+    # Validate both the local archive filename and the paths stored inside it.
+    for value in (name, version):
+        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", value):
+            raise ChannelBenchError("invalid plugin name or version")
+    if (not isinstance(component, str) or component.casefold() == "manifest.toml"
+            or any(c in component for c in ("\\", ":", "\0"))
+            or any(part in ("", ".", "..") for part in component.split("/"))):
+        raise ChannelBenchError("wasm_path must name a file within the plugin directory")
+    return manifest
+
+
 def pack_plugin(manifest_path, wasm_path, mirror, base_url):
     """Zip a built plugin the way the plugin registry does, with a one-entry index beside it."""
     manifest_bytes = Path(manifest_path).read_bytes()
-    manifest = tomllib.loads(manifest_bytes.decode())
-    name, version = manifest["name"], manifest["version"]
+    manifest = _plugin_manifest(manifest_bytes)
+    name, version, component = manifest["name"], manifest["version"], manifest["wasm_path"]
     (mirror / "archives").mkdir(parents=True, exist_ok=True)
     archive = mirror / "archives" / ("%s-%s.zip" % (name, version))
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
-        for relative, data in (("manifest.toml", manifest_bytes), (manifest["wasm_path"], Path(wasm_path).read_bytes())):
+        for relative, data in (("manifest.toml", manifest_bytes), (component, Path(wasm_path).read_bytes())):
             info = zipfile.ZipInfo("%s/%s" % (name, relative), date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
@@ -738,15 +756,16 @@ def run_one(spec, arm_name, scenario_name, work, run_dir):
 # --- a session ---------------------------------------------------------------------------
 
 def run(spec, out_dir, rounds=None, scenarios=None, progress=print):
-    rounds = rounds or spec["run"]["rounds"]
+    if rounds is None:
+        rounds = spec["run"]["rounds"]
+    if type(rounds) is not int or rounds <= 0:
+        raise ChannelBenchError("--rounds must be a positive integer")
     names = scenarios or spec["run"]["scenarios"]
     unknown = [s for s in names if s not in SCENARIOS]
     if unknown:
         raise ChannelBenchError("unknown scenario(s) %s" % ", ".join(unknown))
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     session = Path(out_dir).resolve() / ("%s-%s" % (spec["run"]["name"], stamp))
-    session.parent.mkdir(parents=True, exist_ok=True)
-    session.mkdir(mode=0o700)
     arms = {}
     for name, arm in spec["arms"].items():
         if not os.access(arm["binary"], os.X_OK):
@@ -758,9 +777,10 @@ def run(spec, out_dir, rounds=None, scenarios=None, progress=print):
             for key in ("plugin_manifest", "plugin_wasm"):
                 if not os.path.isfile(arm[key]):
                     raise ChannelBenchError("arm %s: %s is not a file" % (name, arm[key]))
-            manifest = tomllib.loads(Path(arm["plugin_manifest"]).read_text())
-            arms[name]["plugin"] = "%s %s" % (manifest.get("name"), manifest.get("version"))
+            manifest = _plugin_manifest(Path(arm["plugin_manifest"]).read_bytes())
+            arms[name]["plugin"] = "%s %s" % (manifest["name"], manifest["version"])
             arms[name]["plugin_sha256"] = sha256(arm["plugin_wasm"])
+    session.mkdir(mode=0o700, parents=True)
     meta = {"name": spec["run"]["name"], "kind": "channel",
             "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": rounds,
             "system": "%s %s" % (platform.system(), platform.machine()),
@@ -769,16 +789,13 @@ def run(spec, out_dir, rounds=None, scenarios=None, progress=print):
             "arms": arms}
     rows = []
     arm_names = list(spec["arms"])
-    turn = 0
     # A daemon binds a Unix socket under its config directory, and a socket path has to fit
     # in about 100 bytes, so the working directory gets a short path of its own.
     scratch = Path(tempfile.mkdtemp(prefix="zcab-ch-", dir="/tmp" if os.path.isdir("/tmp") else None))
     try:
         for rnd in range(1, rounds + 1):
-            for scenario in names:
-                order = arm_names[turn % len(arm_names):] + arm_names[:turn % len(arm_names)]
-                turn += 1
-                for arm in order:
+            for index, scenario in enumerate(names):
+                for arm in arm_order(arm_names, rnd, index):
                     run_dir = session / "runs" / str(rnd) / scenario / arm
                     started = time.time()
                     data = run_one(spec, arm, scenario, scratch / "w", run_dir)

@@ -499,6 +499,17 @@ class _Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def handle_one_request(self):
+        # The daemon may reset an idle keep-alive socket when it stops.
+        # Only treat this as EOF while waiting for the next request line.
+        self.raw_requestline = None
+        try:
+            super().handle_one_request()
+        except ConnectionResetError:
+            if self.first_request or self.raw_requestline is not None:
+                raise
+            self.close_connection = True
+
     def _read_body(self):
         if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
             raw = b""

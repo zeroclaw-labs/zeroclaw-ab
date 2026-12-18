@@ -1,0 +1,82 @@
+--- a/crates/zeroclaw-config/src/live.rs
++++ b/crates/zeroclaw-config/src/live.rs
+@@ -124,6 +124,7 @@
+ struct PublishedPair {
+     config: Config,
+     revision: ConfigRevision,
++    bench_peers: Option<std::collections::HashMap<String, Arc<[String]>>>,
+ }
+
+ /// Canonical live-config storage for one authority generation.
+@@ -137,6 +138,7 @@
+ #[derive(Clone)]
+ pub struct LiveConfig {
+     pair: Arc<RwLock<PublishedPair>>,
++    bench_aliases: Option<Arc<[String]>>,
+     // Wake-only. The revision and the data always come from the same pair.
+     changes: watch::Sender<()>,
+ }
+@@ -145,13 +147,36 @@
+     /// Create the storage with `config` as the initial publication of a
+     /// fresh epoch.
+     pub fn new(config: Config) -> Self {
++        Self::bench_new(config, None)
++    }
++
++    // Benchmark-only variant. All aliases are fixed for the run.
++    pub fn bench_new(config: Config, bench_aliases: Option<Arc<[String]>>) -> Self {
+         Self {
+             pair: Arc::new(RwLock::new(PublishedPair {
++                bench_peers: Self::bench_build(&config, bench_aliases.as_deref()),
+                 config,
+                 revision: ConfigRevision::initial(ConfigEpoch::new()),
+             })),
++            bench_aliases,
+             changes: watch::channel(()).0,
+         }
++    }
++
++    fn bench_build(
++        config: &Config,
++        aliases: Option<&[String]>,
++    ) -> Option<std::collections::HashMap<String, Arc<[String]>>> {
++        aliases.map(|keys| {
++            keys.iter()
++                .map(|k| {
++                    (
++                        k.clone(),
++                        config.channel_external_peers("telegram", k).into(),
++                    )
++                })
++                .collect()
++        })
+     }
+
+     /// The read-only facade over this storage.
+@@ -207,6 +232,7 @@
+         revision: ConfigRevision,
+         config: Config,
+     ) -> Result<ConfigRevision, LiveConfigError> {
++        let peers = Self::bench_build(&config, self.bench_aliases.as_deref());
+         let mut pair = self.pair.write();
+         // Checked successor comparison: past `u64::MAX` no successor exists,
+         // so the storage contract itself rejects a wrapping publication
+@@ -220,6 +246,7 @@
+         }
+         pair.config = config;
+         pair.revision = revision;
++        pair.bench_peers = peers;
+         drop(pair);
+         self.changes.send_replace(());
+         Ok(revision)
+@@ -330,6 +357,10 @@
+ }
+
+ impl LiveConfigReadGuard<'_> {
++    pub fn bench_peers(&self, alias: &str) -> Option<&Arc<[String]>> {
++        self.guard.bench_peers.as_ref()?.get(alias)
++    }
++
+     /// The revision of the config this guard exposes, observed under the
+     /// same lock acquisition as the config itself.
+     pub fn revision(&self) -> ConfigRevision {
