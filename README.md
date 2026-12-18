@@ -17,9 +17,11 @@ refusals. Then it writes a report that compares each arm with the first one, pai
 by task.
 
 zcab can also compare binaries on what ZeroClaw's runtime trace log costs them, with no
-agent and no model: see [Trace-log benchmark](#trace-log-benchmark).
+agent and no model: see [Trace-log benchmark](#trace-log-benchmark). And it can compare a
+channel built into ZeroClaw with a channel plugin, against a scripted Bot API: see
+[Channel benchmark](#channel-benchmark).
 
-Each run happens in a sandbox that sees its own workspace plus read-only system files
+Each agent task runs in a sandbox that sees its own workspace plus read-only system files
 (`/usr` and a few files from `/etc`), and can reach only the model. Nothing in it can
 read your home directory or your real ZeroClaw configuration. The sandbox protects your
 machine from the agent; it does not stop a model that sets out to game the task checks
@@ -40,14 +42,22 @@ machine from the agent; it does not stop a model that sets out to game the task 
 
 No Python packages are needed.
 
-The [trace-log benchmark](#trace-log-benchmark) needs only Python 3.11 or newer and the
-binaries, and also runs on macOS.
+The [trace-log benchmark](#trace-log-benchmark) and the [channel benchmark](#channel-benchmark)
+run directly on Linux or macOS with Python 3.11 or newer and trusted ZeroClaw binaries.
+To test a plugin, supply its manifest and compiled WebAssembly component as well.
 
 ## Quick start
 
 ```sh
 git clone https://github.com/zeroclaw-labs/zeroclaw-ab && cd zeroclaw-ab
-python3 -m unittest discover -s tests            # task checks and statistics, Linux or macOS
+python3 -m unittest discover -s tests            # Linux or macOS, no binary needed
+python3 zcab.py channel --list                   # browse the scripted Telegram conversations
+python3 demo/run.py --quick /path/to/zeroclaw    # try one trusted binary with no API key
+```
+
+On Linux, the demo also runs these sandbox checks. To run them separately, use
+
+```sh
 ./zcab.py probe                                  # what can a sandboxed process see?
 ./zcab.py selftest --binary /path/to/zeroclaw    # end to end with a scripted stub model
 ```
@@ -57,8 +67,9 @@ and then answers. It checks the sandbox, gateway, generated config, usage ledger
 checker and the report, and needs no real model. It was last run with ZeroClaw master
 `64888dc55d` (December 2026).
 
-[`demo/run.py`](demo/) runs these three and a live comparison of your own binaries in a
-few minutes, and [its README](demo/README.md) explains the output line by line.
+For a live comparison, pass two binaries to [`demo/run.py`](demo/). With one binary the
+demo compares it with itself to show the variation between runs. The
+[demo README](demo/README.md) explains the output line by line.
 
 Then copy an example, point it at your binaries and model, and run it. `bin/` and
 `experiments/` are ignored by git, and the examples' `../bin/` paths resolve from
@@ -408,6 +419,92 @@ listens on loopback only. Use it on builds you trust.
 Results land in `results/<name>-<timestamp>/` as `summary.md`, `results.json` and
 `session.json`; `./zcab.py report <session>` re-renders the summary.
 
+## Channel benchmark
+
+`./zcab.py channel <spec>` compares ways of connecting ZeroClaw to Telegram: the channel built
+into the binary, and a channel plugin. It needs no Telegram account and no model.
+
+```toml
+[run]
+name = "telegram-builtin-vs-plugin"
+rounds = 3
+# scenarios = ["text", "markdown", "latency"]   # default: all; `zcab channel --list` prints them
+
+[network]
+connect_ms = 0                # delay each new connection to the stand-in Bot API
+request_ms = 0                # and each request
+
+[arms.builtin]                # the first arm is the baseline
+binary = "bin/zeroclaw"
+channel = "builtin"
+
+[arms.plugin]
+binary = "bin/zeroclaw"       # a build with the WASM plugin runtime
+channel = "plugin"
+plugin_manifest = "plugins/telegram/manifest.toml"
+plugin_wasm = "plugins/telegram/telegram.wasm"
+```
+
+Each scenario runs once per arm in each round. The first arm rotates between scenarios and
+between rounds, so over as many rounds as arms each arm goes first once per scenario.
+Use a positive integer for `--rounds` and a single directory name for each arm.
+
+Each run starts a daemon with a fresh config directory and plays a scripted conversation.
+
+- **The stand-in Bot API** (`zcab/faketelegram.py`) answers the methods a Telegram channel
+  calls and records every request. It is strict where Telegram is: it refuses unknown methods,
+  a wrong token, empty or over-long text, HTML that Telegram would not parse, an edit that
+  changes nothing, a reaction outside the documented set, and a message id that does not
+  exist. `getUpdates` honours `timeout`, and a second `getUpdates` ends a waiting one with a
+  409. A scenario can make it fail on purpose: refuse the token, refuse a chat, answer 429,
+  409 or 5xx a number of times, or stop listening.
+- **The scripted model** (`zcab/scriptedmodel.py`) answers the daemon's model calls from the
+  scenario: an echo by default, fixed text, a streamed reply, or a tool call.
+- **A plugin arm** is installed the way a person installs a plugin: zcab packs the manifest and
+  the component into a one-entry registry on loopback and runs `zeroclaw plugin install`.
+
+The report has two parts.
+
+**Parity.** Three views of each scenario are compared with the baseline arm's:
+
+- what a person in the chat sees afterwards: the messages left after edits and deletions, with
+  their formatting, buttons and files;
+- what the model was shown: the text of each message as the host passed it on, and how many
+  images came with it;
+- the Bot API calls, counted by what they do.
+
+Time stamps, approval ids and temporary paths are taken out first. So are three things that
+vary for no reason of the channel's: which emoji acknowledges a message, how often the typing
+indicator was repeated, and the name the host gives the channel in its own context line and
+memory keys. The last is reported in its own section, with any difference in the system
+prompt, because the host writes both.
+
+**Cost.** Per scenario: time from the update being queued to the first sign of life (the first
+request the channel makes because of it, when that request reaches the stand-in), to the
+reply and to the end of the turn, requests, `getUpdates` requests, connections opened, model
+calls, the daemon's CPU time and memory, time from starting the daemon to its first
+`getUpdates`, and time from SIGTERM to exit. Some scenarios add their own figure, such as the
+median reply time over twelve turns or the time to recover after an outage.
+
+On loopback a connection costs nothing, which flatters a channel that opens one per request.
+`[network] connect_ms` and `request_ms` add a delay to each new connection and each request at
+the stand-in, to show what the same run costs over a real link. Timings from a busy machine
+deserve less trust: the report gives the load average at the start and the end.
+
+There is no sandbox in this mode. Each binary runs directly, with a config directory and
+`HOME` in a private temporary directory that is removed afterwards, and everything listens on
+loopback only. Use it on builds you trust. Results land in `results/<name>-<timestamp>/` as
+`summary.md`, `results.json`, `session.json` and one folder per run with the requests each
+stand-in received, the generated config, the daemon's output and its warnings.
+`results.json` records the system prompt without the machine's name and the run's temporary
+directory. A run's problems are recorded as they were raised, so read a results file for
+local paths before publishing it.
+
+To add a scenario, add a function to `zcab/channelscenarios.py`. It gets a `Stage`: queue
+updates with `stage.push`, set `stage.reply` to choose what the model says, wait with
+`stage.turn`, `stage.wait` or `stage.settle`, and put anything the stand-ins cannot see into
+`stage.notes`.
+
 ## Findings
 
 Studies run with zcab, each with its specs, per-run results and reports. The
@@ -475,6 +572,9 @@ local model's one failure used up its 40 steps retrying a refused heredoc.
 
 - Agent runs are Linux only, and one run at a time. Not tested on distributions beyond
   Ubuntu 24.04 under WSL2.
+- The channel benchmark covers Telegram. The stand-in follows the documented Bot API.
+  The full study ran on Linux (x86_64), with a subset of scenarios tested on macOS.
+  Neither used the live Telegram service.
 - The trace-log benchmark has been run on macOS (arm64) and on Ubuntu 24.04 under WSL2
   (x86_64, ext4). Its load is one endpoint at trace level, which is far more log traffic
   per request than a default install produces, and its file counts come from polling.

@@ -1,0 +1,197 @@
+{
+ "name": "telegram",
+ "kind": "channel",
+ "started": "2026-12-12T00:47:32Z",
+ "rounds": 3,
+ "system": "Linux x86_64",
+ "load_average": [
+  0.1,
+  0.2
+ ],
+ "network": {
+  "connect_ms": 0,
+  "request_ms": 0
+ },
+ "scenarios": {
+  "text": {
+   "title": "a private text message",
+   "group": "Messages in"
+  },
+  "reply_quote": {
+   "title": "a message that replies to an earlier one",
+   "group": "Messages in"
+  },
+  "forward": {
+   "title": "a forwarded message",
+   "group": "Messages in"
+  },
+  "photo": {
+   "title": "a photo with a caption",
+   "group": "Messages in"
+  },
+  "document": {
+   "title": "a text document with a caption",
+   "group": "Messages in"
+  },
+  "album": {
+   "title": "an album of two photos with one caption",
+   "group": "Messages in"
+  },
+  "voice": {
+   "title": "a voice note, with transcription off",
+   "group": "Messages in"
+  },
+  "sticker": {
+   "title": "a sticker, which neither should answer",
+   "group": "Messages in"
+  },
+  "burst": {
+   "title": "three messages sent one right after another",
+   "group": "Messages in"
+  },
+  "unknown_sender": {
+   "title": "a message from someone who is not a peer",
+   "group": "Messages in"
+  },
+  "markdown": {
+   "title": "a reply using every kind of Markdown",
+   "group": "Replies out"
+  },
+  "long": {
+   "title": "a reply of about 12,000 characters",
+   "group": "Replies out"
+  },
+  "html_refused": {
+   "title": "Telegram refuses the formatted reply once",
+   "group": "Replies out"
+  },
+  "blocked": {
+   "title": "the person has blocked the bot",
+   "group": "Replies out"
+  },
+  "flood_wait": {
+   "title": "Telegram asks the bot to wait 2 s before sending",
+   "group": "Replies out"
+  },
+  "marker_photo": {
+   "title": "a reply that names a picture by URL",
+   "group": "Replies out"
+  },
+  "marker_unfetchable": {
+   "title": "a reply that names a file Telegram cannot fetch",
+   "group": "Replies out"
+  },
+  "url_only": {
+   "title": "a reply that is nothing but a file URL",
+   "group": "Replies out"
+  },
+  "group": {
+   "title": "a message in a group",
+   "group": "Groups"
+  },
+  "mention_only_ignored": {
+   "title": "mention_only: a group message not addressed to the bot",
+   "group": "Groups"
+  },
+  "mention_only_mention": {
+   "title": "mention_only: a group message that mentions the bot",
+   "group": "Groups"
+  },
+  "mention_only_reply": {
+   "title": "mention_only: a reply to one of the bot's messages",
+   "group": "Groups"
+  },
+  "topic": {
+   "title": "a message in a forum topic",
+   "group": "Groups"
+  },
+  "stream": {
+   "title": "a reply streamed over three seconds",
+   "group": "Streaming"
+  },
+  "stream_long": {
+   "title": "a streamed reply too long for one message",
+   "group": "Streaming"
+  },
+  "approve": {
+   "title": "a tool call the person approves",
+   "group": "Approvals"
+  },
+  "deny": {
+   "title": "a tool call the person denies",
+   "group": "Approvals"
+  },
+  "approval_timeout": {
+   "title": "a tool call nobody answers for 6 s",
+   "group": "Approvals"
+  },
+  "approval_outsider": {
+   "title": "someone else presses first, then the person",
+   "group": "Approvals"
+  },
+  "startup": {
+   "title": "what the channel does when the daemon starts",
+   "group": "Lifecycle and failures"
+  },
+  "new_command": {
+   "title": "the /new command",
+   "group": "Lifecycle and failures"
+  },
+  "idle": {
+   "title": "a minute with nothing to do",
+   "group": "Lifecycle and failures"
+  },
+  "outage": {
+   "title": "the Bot API is unreachable for 20 s, then a message",
+   "group": "Lifecycle and failures"
+  },
+  "revoked": {
+   "title": "Telegram refuses the token for 60 s",
+   "group": "Lifecycle and failures"
+  },
+  "conflict": {
+   "title": "another consumer takes three polls, then a message",
+   "group": "Lifecycle and failures"
+  },
+  "server_errors": {
+   "title": "three polls answered 502, then a message",
+   "group": "Lifecycle and failures"
+  },
+  "latency": {
+   "title": "twelve messages, one at a time",
+   "group": "Load"
+  },
+  "slow_model": {
+   "title": "two people write while the model takes 3 s per answer",
+   "group": "Load"
+  }
+ },
+ "arms": {
+  "builtin": {
+   "binary": "zeroclaw-m096",
+   "sha256": "59d2ed81397429648ec84971220063fc6660c96133e5c903878cba97069310c4",
+   "version": "zeroclaw 0.9.0 (096ad0d)",
+   "description": "the Telegram channel built into ZeroClaw master 096ad0d384",
+   "channel": "builtin"
+  },
+  "plugin": {
+   "binary": "zeroclaw-m096",
+   "sha256": "59d2ed81397429648ec84971220063fc6660c96133e5c903878cba97069310c4",
+   "version": "zeroclaw 0.9.0 (096ad0d)",
+   "description": "the telegram plugin (zeroclaw-plugins 0c556fe) on the same binary",
+   "channel": "plugin",
+   "plugin": "telegram 0.5.0",
+   "plugin_sha256": "eb81b1124cb3abe9f2a24e94fd6328d025b4936eaa5f5f46ebefafd39324c2d8"
+  },
+  "plugin_early_poll": {
+   "binary": "zeroclaw-pr",
+   "sha256": "cdab4a42db7487737b69bf80940289e8810810aef6a548ae90d55963ffd20631",
+   "version": "zeroclaw 0.9.0 (096ad0d-dirty)",
+   "description": "the same plugin on ZeroClaw with the listener change: it polls a plugin when one of its requests is answered",
+   "channel": "plugin",
+   "plugin": "telegram 0.5.0",
+   "plugin_sha256": "eb81b1124cb3abe9f2a24e94fd6328d025b4936eaa5f5f46ebefafd39324c2d8"
+  }
+ },
+ "finished": "2026-12-12T02:12:46Z"
+}
