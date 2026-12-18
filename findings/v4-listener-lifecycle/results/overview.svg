@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 550" role="img">
+<title>ZeroClaw V4 listener timing and resource medians</title>
+<rect width="980" height="550" rx="16" fill="#f8f9f4"/>
+<g font-family="system-ui, sans-serif" font-size="18">
+<text x="38" y="40" font-size="15" fill="#087568" font-weight="700">ZEROCLAW   /   V4    ·    RELEASE BUILDS    ·    LOCAL TELEGRAM FIXTURE</text>
+<text x="38" y="84" font-size="32" fill="#163239" font-weight="700">Listener changes during active agent turns</text>
+<text x="38" y="116" font-size="17" fill="#163239" font-weight="500">54 matched pairs   /   Median time from edit to observed poll or close</text>
+<rect x="238" y="143" width="524.69" height="16" rx="4" fill="#087568"/>
+<text x="38" y="158" font-size="18" fill="#163239" font-weight="500">First activation</text>
+<text x="814" y="158" font-size="19" fill="#163239" font-weight="700">419.8 ms</text>
+<rect x="238" y="179" width="210.97" height="16" rx="4" fill="#087568"/>
+<text x="38" y="194" font-size="18" fill="#163239" font-weight="500">Other starts</text>
+<text x="814" y="194" font-size="19" fill="#163239" font-weight="700">168.8 ms</text>
+<rect x="238" y="215" width="49.79" height="16" rx="4" fill="#087568"/>
+<text x="38" y="230" font-size="18" fill="#163239" font-weight="500">Stop</text>
+<text x="814" y="230" font-size="19" fill="#163239" font-weight="700">39.8 ms</text>
+<path d="M38 260H940" stroke="#c7d2cf"/>
+<text x="38" y="300" font-size="26" fill="#163239" font-weight="700">After the last bot stops</text>
+<text x="38" y="330" font-size="17" fill="#163239" font-weight="500">36 separate pairs    /    Retain dispatcher  →  Rebuild it on the next start</text>
+<text x="38" y="371" font-size="17" fill="#163239" font-weight="700">Agents</text>
+<text x="190" y="371" font-size="17" fill="#163239" font-weight="700">Next poll, ms</text>
+<text x="444" y="371" font-size="17" fill="#163239" font-weight="700">Extra open FDs</text>
+<text x="690" y="371" font-size="17" fill="#163239" font-weight="700">Extra footprint, MiB</text>
+<text x="38" y="406" font-size="20" fill="#163239" font-weight="700">1</text>
+<text x="268" y="406" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="190" y="406" font-size="20" fill="#087568" font-weight="700">168</text>
+<text x="522" y="406" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="444" y="406" font-size="20" fill="#087568" font-weight="700">6</text>
+<text x="768" y="406" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="690" y="406" font-size="20" fill="#087568" font-weight="700">3.20</text>
+<text x="301" y="406" font-size="20" fill="#984927" font-weight="700">178</text>
+<text x="555" y="406" font-size="20" fill="#984927" font-weight="700">3</text>
+<text x="801" y="406" font-size="20" fill="#984927" font-weight="700">3.48</text>
+<text x="38" y="444" font-size="20" fill="#163239" font-weight="700">16</text>
+<text x="268" y="444" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="190" y="444" font-size="20" fill="#087568" font-weight="700">178</text>
+<text x="522" y="444" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="444" y="444" font-size="20" fill="#087568" font-weight="700">66</text>
+<text x="768" y="444" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="690" y="444" font-size="20" fill="#087568" font-weight="700">12.27</text>
+<text x="301" y="444" font-size="20" fill="#984927" font-weight="700">215</text>
+<text x="555" y="444" font-size="20" fill="#984927" font-weight="700">33</text>
+<text x="801" y="444" font-size="20" fill="#984927" font-weight="700">15.86</text>
+<text x="38" y="482" font-size="20" fill="#163239" font-weight="700">64</text>
+<text x="268" y="482" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="190" y="482" font-size="20" fill="#087568" font-weight="700">185</text>
+<text x="522" y="482" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="444" y="482" font-size="20" fill="#087568" font-weight="700">257</text>
+<text x="768" y="482" font-size="18" fill="#163239" font-weight="500">→</text>
+<text x="690" y="482" font-size="20" fill="#087568" font-weight="700">66.17</text>
+<text x="301" y="482" font-size="20" fill="#984927" font-weight="700">352</text>
+<text x="555" y="482" font-size="20" fill="#984927" font-weight="700">126</text>
+<text x="801" y="482" font-size="20" fill="#984927" font-weight="700">69.22</text>
+<text x="38" y="527" font-size="16" fill="#163239" font-weight="500">Apple M2 Pro   ·   Memory and descriptor changes after two on/off cycles from zero listeners</text>
+</g></svg>

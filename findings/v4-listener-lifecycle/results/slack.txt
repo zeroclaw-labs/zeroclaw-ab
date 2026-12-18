@@ -1,0 +1,9 @@
+Slack polling adapter on loopback, Rust test profile at b21734845d730e2f65ab005e82b33ea434f900ee.
+Cold preflight and first delivery include local adapter initialization.
+The first message also waits for the polling interval. No public Slack workspace.
+
+env CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.98.0 test --locked -j 4 -p zeroclaw-channels --features channel-telegram,channel-slack --lib -- --ignored --exact slack::tests::supervised_slack_polling_lifecycle_timing --nocapture
+slack_polling cycle=1 preflight_us=138644 first_delivery_us=3264763 cancel_join_us=385
+slack_polling cycle=2 preflight_us=125477 first_delivery_us=3129864 cancel_join_us=41
+slack_polling cycle=3 preflight_us=121451 first_delivery_us=3125966 cancel_join_us=45
+test slack::tests::supervised_slack_polling_lifecycle_timing ... ok

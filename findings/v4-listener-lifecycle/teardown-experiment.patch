@@ -1,0 +1,493 @@
+diff --git a/crates/zeroclaw-channels/src/orchestrator/listener_updates.rs b/crates/zeroclaw-channels/src/orchestrator/listener_updates.rs
+index 67972fd4cb..625adaa0ab 100644
+--- a/crates/zeroclaw-channels/src/orchestrator/listener_updates.rs
++++ b/crates/zeroclaw-channels/src/orchestrator/listener_updates.rs
+@@ -44,6 +44,25 @@ impl Owner {
+     }
+ }
+
++/// A failed first activation leaves its saved flag on, but there is no
++/// installed task to retire. A corrective disable needs no agent resources.
++pub(super) async fn next_activation(
++    changes: &mut mpsc::Receiver<Command>,
++    cancel: &CancellationToken,
++) -> Option<Command> {
++    loop {
++        let command = tokio::select! {
++            biased;
++            _ = cancel.cancelled() => return None,
++            command = changes.recv() => command?,
++        };
++        if command.enable {
++            return Some(command);
++        }
++        command.receipt.complete(!cancel.is_cancelled());
++    }
++}
++
+ fn enabled(config: &Config, family: &str, alias: &str) -> Option<bool> {
+     match family {
+         "telegram" => config
+@@ -375,28 +394,11 @@ impl Installation {
+         }
+         let (tx, rx) = mpsc::channel(100);
+         let admit = Self::start(&mut self.listeners, entry, &tx, config);
+-        ready(entry.channel.as_ref(), cancel)
+-            .await
+-            .then_some(Starting { tx, rx, admit })
+-    }
+-
+-    /// The first credential can pass identity verification and still fail
+-    /// to receive. Leave the supervisor accepting a corrective disable and
+-    /// later retry without publishing any provisional sender.
+-    pub(super) async fn discard_first(&mut self, command: Command) {
+-        let previous = configured_channel_map(&self.channels);
+-        self.listeners.retire(&command.key()).await;
+-        for handle in &self.handles {
+-            handle
+-                .write()
+-                .retain(|key, ch| !previous.get(key).is_some_and(|old| Arc::ptr_eq(old, ch)));
+-        }
+-        self.channels.clear();
+-        let empty = Arc::new(HashMap::new());
+-        for ctx in Arc::make_mut(&mut self.router.by_agent).values_mut() {
+-            Arc::make_mut(ctx).channels_by_name = empty.clone();
++        if !ready(entry.channel.as_ref(), cancel).await {
++            self.listeners.retire(&command.key()).await;
++            return None;
+         }
+-        command.receipt.complete(false);
++        Some(Starting { tx, rx, admit })
+     }
+
+     pub(super) fn launch(
+@@ -485,7 +487,7 @@ impl Installation {
+         owner: &Owner,
+         routes: &mut Routes,
+         cancel: &CancellationToken,
+-    ) {
++    ) -> Option<(Command, bool)> {
+         let key = command.key();
+         let previous = configured_channel_map(&self.channels);
+         let mut stopped = true;
+@@ -499,7 +501,7 @@ impl Installation {
+                 command
+                     .receipt
+                     .complete(!owner.installed.lock().contains_key(&key));
+-                return;
++                return None;
+             };
+             let old = self.channels.remove(index);
+             stopped = self.listeners.retire(&key).await;
+@@ -512,7 +514,7 @@ impl Installation {
+             let config = self.authority.snapshot_config();
+             let Some(entry) = self.construct(&config, &command.family, &command.alias) else {
+                 command.receipt.complete(false);
+-                return;
++                return None;
+             };
+             let permit = Self::start(&mut self.listeners, &entry, &routes.ingress, &config);
+             // Readiness may need the writer lock (e.g. Telegram rotation
+@@ -521,13 +523,13 @@ impl Installation {
+             if !ready(entry.channel.as_ref(), cancel).await {
+                 self.listeners.retire(&key).await;
+                 command.receipt.complete(false);
+-                return;
++                return None;
+             }
+             staged = Some((entry, permit));
+         }
+         let _writer = tokio::select! {
+             biased;
+-            _=cancel.cancelled()=>return,
++            _=cancel.cancelled()=>return None,
+             guard=self.authority.lock_config_writer()=>guard,
+         };
+         let config = self.authority.snapshot_config();
+@@ -539,7 +541,7 @@ impl Installation {
+                 self.listeners.retire(&key).await;
+             }
+             command.receipt.complete(false);
+-            return;
++            return None;
+         }
+         let admit = staged.map(|(entry, permit)| {
+             self.channels.push(entry);
+@@ -566,6 +568,12 @@ impl Installation {
+                 map.entry(name.clone()).or_insert_with(|| ch.clone());
+             }
+         }
++        if self.channels.is_empty() {
++            // The old listener has joined and its senders are revoked. Hand
++            // the receipt and admission permit to the supervisor for drain.
++            owner.bind(&self.listeners);
++            return Some((command, stopped));
++        }
+         // Keep active turns on their original Arcs, including their old
+         // sender guard. Only subsequent admissions see the replacement.
+         // Only a newly created alias needs new constructor settings.
+@@ -606,6 +614,7 @@ impl Installation {
+         owner.bind(&self.listeners);
+         let active = admit.is_none_or(|permit| permit.send(()).is_ok());
+         command.receipt.complete(stopped && active);
++        None
+     }
+
+     pub(super) async fn shutdown(self) {
+diff --git a/crates/zeroclaw-channels/src/orchestrator/mod.rs b/crates/zeroclaw-channels/src/orchestrator/mod.rs
+index a900809db9..e182e0f74e 100644
+--- a/crates/zeroclaw-channels/src/orchestrator/mod.rs
++++ b/crates/zeroclaw-channels/src/orchestrator/mod.rs
+@@ -17586,7 +17586,7 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+     sop_driver_sink: Option<zeroclaw_runtime::sop::SopDriverSink>,
+ ) -> Result<()> {
+     let (owner, mut changes) = listener_updates::Owner::new(cancel.clone());
+-    let mut first = None;
++    let mut parked = false;
+     // An empty daemon parks before provider, memory, tool and adapter
+     // construction. The writer wakes it only after one verified save.
+     let empty = !authority.live_handle().read().channels.has_any_enabled();
+@@ -17600,18 +17600,57 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+         };
+         if !authority.live_handle().read().channels.has_any_enabled() {
+             authority.register_listener_owner(owner.clone());
+-            drop(guard);
+-            first = tokio::select! {
+-                biased;
+-                _=cancel.cancelled()=>return Ok(()),
+-                value=changes.recv()=>value,
+-            };
+-            if first.is_none() {
+-                return Ok(());
+-            }
++            parked = true;
+         }
++        drop(guard);
+     }
+
++    loop {
++        let first = if parked {
++            let Some(command) = listener_updates::next_activation(&mut changes, &cancel).await
++            else {
++                return Ok(());
++            };
++            Some(command)
++        } else {
++            None
++        };
++        // One dispatcher owns every channel-only resource, including the
++        // conversation leases and agent contexts. Await its destruction before
++        // confirming the final removal and admitting a fresh listener.
++        let retired = Box::pin(run_channel_installation(
++            authority.clone(),
++            canvas_store.clone(),
++            cancel.child_token(),
++            sop_engine.clone(),
++            sop_audit.clone(),
++            plugin_webhooks.clone(),
++            sop_driver_sink.clone(),
++            &owner,
++            &mut changes,
++            first,
++        ))
++        .await?;
++        let Some((command, success)) = retired else {
++            return Ok(());
++        };
++        command.receipt.complete(success && !cancel.is_cancelled());
++        parked = true;
++    }
++}
++
++async fn run_channel_installation(
++    authority: zeroclaw_runtime::LiveConfigAuthority,
++    canvas_store: Option<zeroclaw_runtime::tools::CanvasStore>,
++    cancel: CancellationToken,
++    sop_engine: Option<Arc<std::sync::Mutex<zeroclaw_runtime::sop::SopEngine>>>,
++    sop_audit: Option<Arc<zeroclaw_runtime::sop::SopAuditLogger>>,
++    plugin_webhooks: Option<Arc<zeroclaw_api::webhook::PluginWebhookRegistry>>,
++    sop_driver_sink: Option<zeroclaw_runtime::sop::SopDriverSink>,
++    owner: &Arc<listener_updates::Owner>,
++    changes: &mut tokio::sync::mpsc::Receiver<listener_updates::Command>,
++    first: Option<listener_updates::Command>,
++) -> Result<Option<(listener_updates::Command, bool)>> {
+     let plugin_webhook_registry_lease = plugin_webhooks
+         .as_ref()
+         .map(|registry| registry.start_generation());
+@@ -17632,11 +17671,10 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+              [providers.models.<type>.<alias>] model = \"...\" and reload)."
+         );
+         // A parked writer must never enqueue to an abandoned receiver.
+-        drop(changes);
+-        drop(owner);
++        changes.close();
+         drop(first);
+         cancel.cancelled().await;
+-        return Ok(());
++        return Ok(None);
+     }
+
+     let enabled_agents = enabled_agent_aliases(&config);
+@@ -17706,7 +17744,7 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+
+     for agent_alias in &enabled_agents {
+         if cancel.is_cancelled() {
+-            return Ok(());
++            return Ok(None);
+         }
+         let agent = config
+             .resolved_agent_config(agent_alias)
+@@ -18127,11 +18165,10 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+                      Waiting for reload signal."
+                 );
+                 // A parked writer must never enqueue to an abandoned receiver.
+-                drop(changes);
+-                drop(owner);
++                changes.close();
+                 drop(first);
+                 cancel.cancelled().await;
+-                return Ok(());
++                return Ok(None);
+             }
+
+             println!("🦀 ZeroClaw Channel Server");
+@@ -18404,10 +18441,9 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+     let starting = installation
+         .prepare_first(&config, first.as_ref(), &cancel)
+         .await;
+-    if starting.is_none()
+-        && let Some(command) = first.take()
+-    {
+-        installation.discard_first(command).await;
++    if first.is_some() && starting.is_none() {
++        installation.shutdown().await;
++        return Ok(first.map(|command| (command, false)));
+     }
+
+     // Retirement holds this same lock while clearing the registry and draining
+@@ -18417,17 +18453,18 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+     let _ = CHANNEL_STARTUP_PROBE.try_with(|probe| probe.publishing.notify_one());
+     let publication_guard = tokio::select! {
+         biased;
+-        () = cancel.cancelled() => return Ok(()),
++        () = cancel.cancelled() => return Ok(None),
+         guard = config_write_lock.lock() => guard,
+     };
+     if cancel.is_cancelled() {
+-        return Ok(());
++        return Ok(None);
+     }
+-    let (inbox, mut routes) = installation.launch(&owner, &config, starting);
++    let (inbox, mut routes) = installation.launch(owner, &config, starting);
+     let router = routes.initial_router();
+-    authority.register_listener_owner(owner.clone());
+     if let Some(command) = first {
+         command.receipt.complete(true);
++    } else {
++        authority.register_listener_owner(owner.clone());
+     }
+     drop(publication_guard);
+     zeroclaw_runtime::health::mark_component_ok("channels");
+@@ -18444,20 +18481,30 @@ pub async fn start_channels_with_authority_and_plugin_webhooks(
+     // must not block a sibling's admission on the shared queue.
+     let control = async {
+         while let Some(command) = changes.recv().await {
+-            installation
+-                .apply(command, &owner, &mut routes, &cancel)
+-                .await;
++            if let Some(retired) = installation
++                .apply(command, owner, &mut routes, &cancel)
++                .await
++            {
++                return Some(retired);
++            }
+         }
++        None
+     };
+-    tokio::select! {
++    let dispatch = run_listener_dispatch(inbox, router, max_in_flight, cancel.clone());
++    tokio::pin!(dispatch);
++    let retired = tokio::select! {
+         biased;
+-        () = run_listener_dispatch(inbox,router,max_in_flight,cancel.clone()) => {},
+-        () = control => {},
+-    }
+-    drop(owner);
++        () = &mut dispatch => None,
++        result = control => {
++            // Stop only this dispatcher. The daemon, RPC and the registered
++            // owner's mailbox keep their original lifetime.
++            cancel.cancel();
++            dispatch.await;
++            result
++        },
++    };
+     installation.shutdown().await;
+-
+-    Ok(())
++    Ok(retired)
+ }
+
+ /// Refuse an outbound send through a channel instance whose config block
+@@ -23430,6 +23477,161 @@ temperature = 0.3
+         );
+     }
+
++    #[cfg(feature = "channel-telegram")]
++    #[tokio::test]
++    async fn last_listener_releases_channel_state_before_ack_and_restarts_once() {
++        use wiremock::{
++            Mock, MockServer, ResponseTemplate,
++            matchers::{body_partial_json, method, path},
++        };
++        use zeroclaw_config::schema::{
++            AliasedAgentConfig, CustomModelProviderConfig, ModelProviderConfig, TelegramConfig,
++        };
++        use zeroclaw_runtime::{LiveConfigAuthority, config_application::ConfigApplicationOutcome};
++
++        let _serial = STARTUP_REGISTRY_TEST_LOCK.lock().await;
++        let _restore = CronChannelRegistryRestore(CRON_CHANNEL_REGISTRY.read().unwrap().clone());
++        prepare_live_channel_registry(true);
++        let server = MockServer::start().await;
++        Mock::given(method("GET"))
++            .and(path("/bot41:fixture/getMe"))
++            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
++                "ok":true, "result":{"is_bot":true, "id":41}
++            })))
++            .expect(2)
++            .mount(&server)
++            .await;
++        Mock::given(method("POST"))
++            .and(path("/bot41:fixture/getUpdates"))
++            .and(body_partial_json(serde_json::json!({"timeout":0})))
++            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
++                "ok":true,"result":[]
++            })))
++            .expect(2)
++            .mount(&server)
++            .await;
++        Mock::given(method("POST"))
++            .and(path("/bot41:fixture/getUpdates"))
++            .respond_with(ResponseTemplate::new(200).set_delay(Duration::from_secs(60)))
++            .mount(&server)
++            .await;
++        let temp = tempfile::tempdir().unwrap();
++        let mut config = Config {
++            config_path: temp.path().join("config.toml"),
++            data_dir: temp.path().join("data"),
++            ..Default::default()
++        };
++        config.memory.backend = "none".into();
++        config.channels.session_persistence = false;
++        config.channels.telegram.insert(
++            "fixture".into(),
++            TelegramConfig {
++                enabled: false,
++                bot_token: "41:fixture".into(),
++                api_base_url: server.uri(),
++                ..Default::default()
++            },
++        );
++        config.providers.models.custom.insert(
++            "local".into(),
++            CustomModelProviderConfig {
++                base: ModelProviderConfig {
++                    uri: Some(format!("{}/v1", server.uri())),
++                    model: Some("test".into()),
++                    ..Default::default()
++                },
++            },
++        );
++        config
++            .risk_profiles
++            .insert("default".into(), Default::default());
++        config
++            .runtime_profiles
++            .insert("default".into(), Default::default());
++        config.agents.insert(
++            "parked".into(),
++            AliasedAgentConfig {
++                enabled: true,
++                model_provider: "custom.local".into(),
++                risk_profile: "default".into(),
++                runtime_profile: "default".into(),
++                ..Default::default()
++            },
++        );
++        let authority = LiveConfigAuthority::new(config);
++        let root = CancellationToken::new();
++        let channel_owner = || {
++            zeroclaw_infra::conversation_owners::conversation_owner(
++                zeroclaw_api::conversation_binding::ConversationSurface::Channel,
++                "parked",
++            )
++        };
++        let run = Box::pin(start_channels_with_authority(
++            authority.clone(),
++            None,
++            root.clone(),
++            None,
++            None,
++            None,
++        ));
++        let check = async {
++            for _ in 0..2 {
++                let mut old_owner = None;
++                for enable in [true, false] {
++                    loop {
++                        let mut writer = authority.begin_config_commit().await.unwrap();
++                        let previous = writer.current_config();
++                        let mut candidate = previous.clone();
++                        candidate
++                            .channels
++                            .telegram
++                            .get_mut("fixture")
++                            .unwrap()
++                            .enabled = enable;
++                        if let Some(apply) = writer
++                            .prepare_channel_update(&previous, &candidate)
++                            .await
++                            .unwrap()
++                        {
++                            writer
++                                .publish(writer.next_revision().unwrap(), candidate)
++                                .unwrap();
++                            apply();
++                            break;
++                        }
++                        drop(writer);
++                        tokio::task::yield_now().await;
++                    }
++                    loop {
++                        let status = authority.application_status();
++                        let result = &status.records[0];
++                        assert_eq!(result.revision, status.published_revision);
++                        if result.outcome != ConfigApplicationOutcome::Pending {
++                            assert_eq!(result.outcome, ConfigApplicationOutcome::AppliedLive);
++                            break;
++                        }
++                        tokio::time::sleep(Duration::from_millis(10)).await;
++                    }
++                    assert!(!root.is_cancelled());
++                    assert_eq!(live_channel_map().contains_key("telegram.fixture"), enable);
++                    if enable {
++                        old_owner = Some(Arc::downgrade(&channel_owner().unwrap()));
++                    } else {
++                        assert!(channel_owner().is_none());
++                        assert!(old_owner.take().unwrap().upgrade().is_none());
++                    }
++                }
++            }
++            root.cancel();
++        };
++        let (outcome, ()) = tokio::time::timeout(Duration::from_secs(30), async {
++            tokio::join!(run, Box::pin(check))
++        })
++        .await
++        .unwrap();
++        outcome.unwrap();
++    }
++
+     #[tokio::test]
+     async fn startup_rejects_retired_publication_and_starts_no_listeners_on_setup_failure() {
+         use zeroclaw_config::schema::{
