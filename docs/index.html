@@ -56,10 +56,34 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.6rem}
 <p>What happens to latency, memory and running agents when a configuration changes?
 Follow <a href="https://github.com/zeroclaw-labs/zeroclaw/issues/13258">the V4 review</a> and explore the measurements.</p></div>
 </header><main>
-<section id="hosted"><p class="eyebrow">GitHub Actions · 0 archived</p>
+<section id="hosted"><p class="eyebrow">GitHub Actions · 1 archived</p>
 <h2>Hosted run history</h2>
-<p class="empty">No hosted runs archived yet.
-<a href="https://github.com/zeroclaw-labs/zeroclaw/actions/workflows/benchmark.yml">View the benchmark workflow ↗</a></p>
+<p class="intro">Compare the two builds within a single run. Each value is a median of
+process medians. A dash means no measurement. GitHub may require sign-in to view logs.</p>
+<div id="filters" hidden><label>Suite <select id="suite"><option value="">All</option><option>models</option></select></label><label>Runner <select id="runner"><option value="">All</option><option>macos-15</option></select></label>
+<output id="count" aria-live="polite"></output></div>
+<details data-suite="models" data-runner="macos-15" id="run-51527090229-1">
+<summary>Models · macos-15 · #51527090229 <time>2026-12-24T09:54:50Z</time></summary>
+<p>Baseline <a href="https://github.com/zeroclaw-labs/zeroclaw/commit/f5e111e889bb8c3f3630003137b2ccab015321a8"><code>f5e111e889</code></a> · Candidate <a href="https://github.com/zeroclaw-labs/zeroclaw/commit/a662ba4d9e6a9a5935d492a7c2918a455b96ca7d"><code>a662ba4d9e</code></a> · Harness <a href="https://github.com/zeroclaw-labs/zeroclaw-ab/commit/dc1d56da4b6ac54cda8a0ffe09d8c45e1a3280bc"><code>dc1d56da4b</code></a></p>
+<table><thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Candidate</th></tr></thead><tbody><tr><th scope="row">Busy refusal (ms)</th><td>3057.2755</td><td>—</td></tr><tr><th scope="row">First turn after release (ms)</th><td>13.7012</td><td>9.1395</td></tr><tr><th scope="row">Held stream save (ms)</th><td>—</td><td>41.7375</td></tr><tr><th scope="row">Live adoption (% of processes)</th><td>0</td><td>100</td></tr><tr><th scope="row">Loaded RSS (MiB)</th><td>40.734375</td><td>41.28125</td></tr><tr><th scope="row">Next first chunk (ms)</th><td>3.4246</td><td>2.8063</td></tr><tr><th scope="row">RPC edit (ms)</th><td>13.38355</td><td>11.3381</td></tr><tr><th scope="row">Support turn during hold (ms)</th><td>10.2125</td><td>5.1402</td></tr></tbody></table>
+<p><a href="https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/results/51527090229-1">Raw measurements ↗</a> ·
+<a href="https://github.com/zeroclaw-labs/zeroclaw/actions/runs/51527090229/attempts/1">Actions log ↗</a></p>
+</details>
+<script>
+const filters = document.getElementById('filters');
+const entries = Array.from(document.querySelectorAll('details[data-suite]'));
+function update() {
+  for (const row of entries) {
+    row.hidden = Array.from(filters.querySelectorAll('select')).some(
+      select => select.value && row.dataset[select.id] !== select.value);
+  }
+  const count = entries.filter(row => !row.hidden).length;
+  document.getElementById('count').textContent = count ? count + ' of ' + entries.length + ' runs' : 'No matching runs';
+}
+filters.hidden = false;
+filters.addEventListener('change', update);
+update();
+</script>
 </section>
 
 <section id="local">
