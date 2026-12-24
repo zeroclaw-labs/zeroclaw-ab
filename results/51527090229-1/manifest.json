@@ -1,0 +1,1 @@
+{"binaries": {"baseline": {"bytes": 31335120, "sha256": "2a8701817257d132451b926e9e5d3a1f74017d5e791b4d5c7db0bd3593d3c78e"}, "candidate": {"bytes": 31368320, "sha256": "e3292c8c4a12633a8bdfce3cd89c1f329326e67084f1a66a0944d86703ff1887"}}, "machine": "arm64", "python": "3.12.10", "rounds": 3, "smoke": false, "suite": "models", "system": "Darwin"}
