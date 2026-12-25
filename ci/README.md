@@ -26,10 +26,17 @@ type and OS can make absolute numbers from different runs misleading.
 
 The model candidate must support switching V4 profiles live. Both model arms must
 read the V4 fixture. For listener and endurance work, the candidate must support the
-listener owner and transition receipt. For permissions, both commits must expose the
-`NativeToolPolicy` API. The permissions build uses the same two probe files in both
-config crates. The exploratory patches in the earlier study are never applied in CI.
-The resource sampler uses Darwin process counters and the macOS SDK.
+listener owner and transition receipt.
+
+The permissions suite requires `NativeToolPolicy` on both revisions. The
+[dedicated probe](permissions.rs) checks a target that was already installed.
+It supports both delegation signatures and passes `None` for the optional
+argument used only when admitting a new target. Both revisions use the same
+probe. The historical study keeps its original source and checksums.
+
+Hosted runs use the harness revision pinned in ZeroClaw's workflow. To use this
+probe there, the workflow must pin a revision that includes it and stage
+`ci/permissions.rs` as described below.
 
 ## Reproduce locally
 
@@ -41,9 +48,9 @@ CARGO_INCREMENTAL=0 cargo +1.98.0 build --locked --release -j 3 -p zeroclaw --bi
   --no-default-features --features agent-runtime,gateway,channel-filesystem,channel-telegram,channel-slack
 ```
 
-For `permissions`, use two disposable source trees. In each one place
-`findings/v4-live-checks/{main.rs,acl.rs}` from this repository in
-`crates/zeroclaw-config/src/bin/zc_live_checks/`, then build
+For `permissions`, use two disposable source trees. In each tree copy the same
+`ci/permissions.rs` from this repository to
+`crates/zeroclaw-config/src/bin/zc_live_checks/main.rs`, then build
 `cargo +1.98.0 build --locked --release -p zeroclaw-config --bin zc_live_checks`.
 Use those executables as the two inputs.
 
